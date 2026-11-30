@@ -5,11 +5,14 @@
   "description": "MongoDB models and setup for the Trello clone",
   "type": "commonjs",
   "scripts": {
-    "setup": "node setupDB.js"
+    "setup": "node setupDB.js",
+    "start": "node server.js",
+    "dev": "node --watch server.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "dotenv": "^16.0.0",
+    "express": "^5.3.0",
     "mongoose": "^8.0.0"
   }
 }
