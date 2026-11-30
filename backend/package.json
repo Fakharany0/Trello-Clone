@@ -1,0 +1,15 @@
+{
+  "name": "trello-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MongoDB models and setup for the Trello clone",
+  "type": "commonjs",
+  "scripts": {
+    "setup": "node setupDB.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^16.0.0",
+    "mongoose": "^8.0.0"
+  }
+}
