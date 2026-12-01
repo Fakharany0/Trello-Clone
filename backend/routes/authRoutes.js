@@ -1,8 +1,10 @@
 const express = require('express'); 
 const app = express(); 
-const signup_router = express.Router(); 
-const validate_signup = require('../validators/validate_signup');
+const auth_router = express.Router(); 
+const validate_auth = require('../validators/validate_auth');
 const signup_middleware = require('../middleware/signup_middleware');
 const signup_controller = require('../controllers/signup_controller');
-signup_router.post('/signup', validate_signup, signup_middleware, signup_controller);
-module.exports = signup_router; 
+const login_controller = require('../controllers/login_controller');
+auth_router.post('/signup', validate_auth, signup_middleware, signup_controller);
+auth_router.post('/login', validate_auth, login_controller);
+module.exports = auth_router; 
