@@ -9,7 +9,11 @@ function RegisterPage() {
   }
 
   return (
-    <AuthLayout title="Sign up for Trello">
+    <AuthLayout
+      title="Sign up for Trello"
+      linkText="Already have an account? Log in"
+      linkTo="/login"
+    >
       <form onSubmit={handleSubmit}>
         <FormField
           label="Full name"
