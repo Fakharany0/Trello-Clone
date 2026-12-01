@@ -1,0 +1,43 @@
+:root {
+  --color-page: #fafbfc;
+  --color-surface: #ffffff;
+  --color-text: #2e2d29;
+  --color-text-subtle: #505258;
+  --color-border: #8c8f97;
+  --color-primary: #1868db;
+  --color-primary-hover: #1558bc;
+  --color-on-primary: #ffffff;
+  --color-brand: #1558bc;
+  --color-focus: #4688ec;
+  --color-danger: #ae2e24;
+  --color-danger-surface: #ffeceb;
+  --color-success: #216e4e;
+  --color-success-surface: #dcfff1;
+
+  --font-family: 'Atlassian Sans', ui-sans-serif, -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', Ubuntu, 'Helvetica Neue', sans-serif;
+  --font-size-small: 12px;
+  --font-size-body: 14px;
+  --font-size-title: 16px;
+  --font-size-brand: 32px;
+  --font-weight-medium: 500;
+  --font-weight-bold: 650;
+  --line-height-small: 16px;
+  --line-height-body: 20px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 50px;
+
+  --control-height: 40px;
+  --auth-card-width: 400px;
+  --auth-card-width-mobile: 320px;
+  --radius: 3px;
+  --shadow-card: 0 0 10px rgb(0 0 0 / 10%);
+  --focus-ring: 2px solid var(--color-focus);
+}

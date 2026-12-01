@@ -1,0 +1,15 @@
+.form-message {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+
+.form-message-error {
+  color: var(--color-danger);
+  background: var(--color-danger-surface);
+}
+
+.form-message-success {
+  color: var(--color-success);
+  background: var(--color-success-surface);
+}
