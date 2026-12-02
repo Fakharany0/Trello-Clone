@@ -1,5 +1,5 @@
-const validate_signup = (req, res, next) => {
-  const { email, password } = req.body;
+const validate_auth = (req, res, next) => {
+  const { email, password } = req.body || {};
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   if (!email || !password) {
@@ -20,8 +20,8 @@ const validate_signup = (req, res, next) => {
     return next(error);
   }
 
-  if (password.length < 6) {
-    const error = new Error('Password must be at least 6 characters');
+  if (password.trim().length < 8) {
+    const error = new Error('Password must be at least 8 characters');
     error.status = 400;
     return next(error);
   }
@@ -29,4 +29,4 @@ const validate_signup = (req, res, next) => {
   next();
 };
 
-module.exports = validate_signup;
+module.exports = validate_auth;

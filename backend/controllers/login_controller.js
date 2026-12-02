@@ -1,6 +1,37 @@
-const login_controller = (req, res, next) => {
+const bcrypt = require('bcryptjs');
+const User = require('../models/User');
 
+const login_controller = async (req, res, next) => {
+  try {
+    const email = req.body.email.trim().toLowerCase();
+    const { password } = req.body;
 
-    next();
-}
+    const existant_user = await User.findOne({ email }).select('+passwordHash');
+    if (!existant_user) {
+      const error = new Error('User not found. Enter a valid email or sign up for a new account.');
+      error.status = 404;
+      return next(error);
+    }
+
+    const correct_password = await bcrypt.compare(password, existant_user.passwordHash);
+    if (!correct_password) {
+      const error = new Error('Incorrect password. Please try again.');
+      error.status = 401;
+      return next(error);
+    }
+
+    res.status(200).json({
+      message: 'Login successful',
+      user: {
+        id: existant_user._id,
+        email: existant_user.email,
+        fullName: existant_user.fullName,
+        createdAt: existant_user.createdAt,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
 module.exports = login_controller;
