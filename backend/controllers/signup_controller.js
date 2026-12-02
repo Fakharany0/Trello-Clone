@@ -1,32 +1,26 @@
 const User = require("../models/User");
-const Joi = require("joi");
 
-const signupSchema = Joi.object({
-  username: Joi.string().trim().min(2).required(),
-
-  fullName: Joi.string().trim().required(),
-
-  email: Joi.string().trim().lowercase().email().required(),
-});
 const signup_controller = async (req, res, next) => {
   try {
-    const { username, fullName, email, passwordHash } = req.body || {};
-    const { error: validationError, value } = signupSchema.validate({
-      username,
-      fullName,
-      email,
-    });
-    if (validationError) {
-      const error = new Error(validationError.details[0].message);
+    const { username, fullName, email, passwordHash } = req.body;
+
+    if (typeof username !== "string" || username.trim().length < 2) {
+      const error = new Error("Username must be at least 2 characters");
+      error.status = 400;
+      return next(error);
+    }
+
+    if (typeof fullName !== "string" || fullName.trim().length < 2) {
+      const error = new Error("Full name must be at least 2 characters");
       error.status = 400;
       return next(error);
     }
 
     const newUser = await User.create({
-      username: value.username,
-      email: value.email,
+      username: username.trim(),
+      email: email.trim().toLowerCase(),
       passwordHash,
-      fullName: value.fullName,
+      fullName: fullName.trim(),
     });
 
     return res.status(201).json({

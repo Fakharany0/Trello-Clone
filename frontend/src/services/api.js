@@ -20,3 +20,21 @@ export async function signup({ fullName, username, email, password }) {
   }
   return response.json();
 }
+
+export async function login({ email, password }) {
+  const response = await fetch("http://localhost:5000/api/auth/login", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ email, password }),
+  });
+
+  if (response.status !== 200) {
+    const data = await response.json().catch(() => null);
+    throw new Error(data?.msg || "Login failed. Please try again.");
+  }
+
+  return response.json();
+}
+  
