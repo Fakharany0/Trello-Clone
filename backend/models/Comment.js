@@ -19,7 +19,7 @@ const commentSchema = new mongoose.Schema({
         type: Date,
         default: Date.now
     }
-}, { versionKey: false });
+});
 
 commentSchema.index({ cardId: 1, createdAt: 1 });
 

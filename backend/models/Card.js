@@ -41,7 +41,7 @@ const cardSchema = new mongoose.Schema({
         type: Date,
         default: Date.now
     }
-}, { versionKey: false });
+});
 
 cardSchema.index({ listId: 1, position: 1 });
 cardSchema.index({ boardId: 1 });

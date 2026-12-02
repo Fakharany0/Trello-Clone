@@ -25,7 +25,7 @@ const invitationSchema = new mongoose.Schema({
         type: Date,
         default: Date.now
     }
-}, { versionKey: false });
+});
 
 invitationSchema.index({ invitedUserId: 1, status: 1 });
 

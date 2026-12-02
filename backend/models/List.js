@@ -19,7 +19,7 @@ const listSchema = new mongoose.Schema({
         type: Date,
         default: Date.now
     }
-}, { versionKey: false });
+});
 
 listSchema.index({ boardId: 1, position: 1 });
 

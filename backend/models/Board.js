@@ -18,7 +18,7 @@ const boardSchema = new mongoose.Schema({
         type: Date,
         default: Date.now
     }
-}, { versionKey: false });
+});
 
 boardSchema.index({ ownerId: 1 });
 boardSchema.index({ memberIds: 1 });
