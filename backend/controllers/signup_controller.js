@@ -1,24 +1,24 @@
 const User = require("../models/User");
+const generateUniqueUsername = require("../Utils/generateUniqueUsername");
 
-const signup_controller = async (req, res, next) => {
+const signupController = async (req, res, next) => {
   try {
-    const { username, fullName, email, passwordHash } = req.body;
 
-    if (typeof username !== "string" || username.trim().length < 2) {
-      const error = new Error("Username must be at least 2 characters");
-      error.status = 400;
+    const { username, fullName, passwordHash } = req.body;
+    const email = req.body.email.trim().toLowerCase();
+
+    if (await User.exists({ email })) {
+      const error = new Error("Email already in use");
+      error.status = 409;
       return next(error);
     }
 
-    if (typeof fullName !== "string" || fullName.trim().length < 2) {
-      const error = new Error("Full name must be at least 2 characters");
-      error.status = 400;
-      return next(error);
-    }
+    const uniqueUsername = await generateUniqueUsername(username.trim());
+
 
     const newUser = await User.create({
-      username: username.trim(),
-      email: email.trim().toLowerCase(),
+      username: uniqueUsername,
+      email,
       passwordHash,
       fullName: fullName.trim(),
     });
@@ -34,13 +34,14 @@ const signup_controller = async (req, res, next) => {
       },
     });
   } catch (err) {
+  
     if (err.code === 11000) {
-      const error = new Error("Username or email is already in use");
-      error.status = 409; //409 is the HTTP status code for Conflict
+      const error = new Error("Email or username was just taken, please try again");
+      error.status = 409;
       return next(error);
     }
     next(err);
   }
 };
 
-module.exports = signup_controller;
+module.exports = signupController;
