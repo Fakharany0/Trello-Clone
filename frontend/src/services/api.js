@@ -5,6 +5,48 @@
  * Keeps URLs and request details in one place.
  */
 
+const API_URL = "http://localhost:5000/api";
+const TOKEN_KEY = "token";
+
+export function getToken() {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function setToken(token) {
+  localStorage.setItem(TOKEN_KEY, token);
+}
+
+export function clearToken() {
+  localStorage.removeItem(TOKEN_KEY);
+}
+
+async function request(path, { method = "GET", body } = {}) {
+  const headers = { "Content-Type": "application/json" };
+  const token = getToken();
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  const response = await fetch(`${API_URL}${path}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      clearToken();
+    }
+    throw new Error(data?.msg || "Something went wrong. Please try again.");
+  }
+
+  return data;
+}
+
+
+
 export async function signup({ fullName, username, email, password }) {
   const response = await fetch("/api/auth/signup", {
     method: "POST",
@@ -38,3 +80,6 @@ export async function login({ email, password }) {
   return response.json();
 }
   
+export function getMe() {
+  return request("/auth/me");
+}

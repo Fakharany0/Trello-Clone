@@ -5,10 +5,14 @@ import PasswordField from "../components/common/PasswordField";
 import { useState } from "react";
 import FormMessage from "../components/common/FormMessage";
 import { login } from "../services/api";
+import { useNavigate } from "react-router";
+import { useAuth } from "../context/useAuth";
 
 function LoginPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const { login: saveSession } = useAuth();
+  const navigate = useNavigate();
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -17,11 +21,13 @@ function LoginPage() {
     setError("");
     setSuccess('')
     try {
-      await login({
+      const data = await login({
         email: formData.get("email"),
         password: formData.get("password"),
       });
+      saveSession(data.token, data.user);
       setSuccess('Login successful')
+      navigate("/boards");
     } catch (err) {
       setError(err.message || "Login failed. Please try again.");
     }
