@@ -3,11 +3,13 @@ const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
 const authRoutes = require('./routes/authRoutes');
+const boardRoutes = require('./routes/BoardRoutes');
 const error = require('./middleware/errorHandler');
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+app.use('/api/boards', boardRoutes);
 app.use('/api/auth', authRoutes);
 app.use(error);
 mongoose

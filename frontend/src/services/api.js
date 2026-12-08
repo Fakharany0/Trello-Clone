@@ -46,6 +46,10 @@ async function request(path, { method = "GET", body } = {}) {
 }
 
 
+export async function createBoard(title) {
+  return request("/boards", { method: "POST", body: { title } });
+}
+
 
 export async function signup({ fullName, username, email, password }) {
   const response = await fetch("/api/auth/signup", {

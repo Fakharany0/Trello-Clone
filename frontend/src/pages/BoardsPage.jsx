@@ -1,15 +1,26 @@
 import { useAuth } from "../context/useAuth";
+import Navbar from "../components/common/NavBar";
 
 function BoardsPage() {
   const { user, logout } = useAuth();
 
   return (
-    <div>
-      <h1>Boards</h1>
-      <p>Welcome, {user.fullName}</p>
-      <button onClick={logout}>Log out</button>
-    </div>
+    <>
+      <Navbar />
+      <main style={{ padding: "var(--space-6)" }}>
+        <h1>Boards</h1>
+        <p>Welcome, {user.fullName}</p>
+        <button onClick={logout}>Logout</button>
+      </main>
+    </>
   );
 }
 
 export default BoardsPage;
+
+
+
+
+
+
+
