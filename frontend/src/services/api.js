@@ -67,6 +67,10 @@ export async function signup({ fullName, username, email, password }) {
   return response.json();
 }
 
+export function getBoards() {
+  return request("/boards");
+}
+
 export async function login({ email, password }) {
   const response = await fetch("http://localhost:5000/api/auth/login", {
     method: "POST",

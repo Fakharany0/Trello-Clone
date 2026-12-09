@@ -1,0 +1,74 @@
+.create-menu {
+  width: 300px;
+  padding: var(--space-2) 0;
+}
+
+.create-menu-item {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.create-menu-item:hover {
+  background: #f1f2f4;
+}
+
+.create-menu-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+}
+
+.create-menu-description {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
+.create-board {
+  width: 304px;
+  padding: var(--space-3);
+}
+
+.create-board-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+
+.create-board-title {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+}
+
+.create-board-icon-button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  color: var(--color-text-subtle);
+  background: transparent;
+  cursor: pointer;
+}
+
+.create-board-icon-button:hover {
+  background: #f1f2f4;
+}
+
+.create-board form {
+  display: grid;
+  gap: var(--space-3);
+}

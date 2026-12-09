@@ -150,3 +150,17 @@
     display: none;
   }
 }
+
+.navbar-create-wrapper {
+  position: relative;
+}
+
+.navbar-popup {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  left: 0;
+  z-index: 10;
+  border-radius: 6px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}

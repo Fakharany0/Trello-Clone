@@ -1,0 +1,28 @@
+.board-card {
+  display: flex;
+  flex-direction: column;
+  height: 110px;
+  overflow: hidden;
+  border-radius: 8px;
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.board-card:hover {
+  text-decoration: none;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 20%);
+}
+
+.board-card-cover {
+  flex: 1;
+  background: linear-gradient(135deg, var(--color-focus), var(--color-primary));
+}
+
+.board-card-title {
+  padding: var(--space-2) var(--space-3);
+  overflow: hidden;
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

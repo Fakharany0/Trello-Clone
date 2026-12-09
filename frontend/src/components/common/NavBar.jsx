@@ -1,19 +1,39 @@
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Link } from "react-router";
 import { FiBell, FiPlus, FiSearch, FiVolume2 } from "react-icons/fi";
 import { TbGridDots } from "react-icons/tb";
 import { SiTrello } from "react-icons/si";
 import { useAuth } from "../../context/useAuth";
-import "./Navbar.css";
+import useClickOutside from "../../hooks/useClickOutside";
+import CreateMenu from "../board/CreateMenu";
+import CreateBoardForm from "../board/CreateBoardForm";
+import "./NavBar.css";
 
 function getInitials(name = "") {
   return name.trim().split(/\s+/).slice(0, 2).map((word) => word[0].toUpperCase()).join("");
 }
 
-function Navbar() {
+function Navbar({ onBoardCreated }) {
   const { user, logout } = useAuth();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  // null | "create-menu" | "create-board" | "account"
+  const [activePopup, setActivePopup] = useState(null);
+  const createRef = useRef(null);
+  const accountRef = useRef(null);
   const name = user.fullName;
+
+  const closePopup = useCallback(() => setActivePopup(null), []);
+  const isCreateOpen = activePopup === "create-menu" || activePopup === "create-board";
+
+  useClickOutside(createRef, closePopup, isCreateOpen);
+  useClickOutside(accountRef, closePopup, activePopup === "account");
+
+  function handleCreateClick() {
+    setActivePopup(isCreateOpen ? null : "create-menu");
+  }
+
+  function handleAccountClick() {
+    setActivePopup(activePopup === "account" ? null : "account");
+  }
 
   return (
     <header className="navbar">
@@ -21,7 +41,7 @@ function Navbar() {
         <button type="button" className="navbar-icon" aria-label="Apps">
           <TbGridDots />
         </button>
-        <Link className="navbar-brand">
+        <Link to="/boards" className="navbar-brand">
           <SiTrello className="navbar-logo" aria-hidden="true" />
           <span>Trello</span>
         </Link>
@@ -32,10 +52,31 @@ function Navbar() {
           <FiSearch aria-hidden="true" />
           <input type="search" placeholder="Search" aria-label="Search" />
         </label>
-        <button type="button" className="navbar-create">
-          <FiPlus aria-hidden="true" />
-          Create
-        </button>
+
+        <div className="navbar-create-wrapper" ref={createRef}>
+          <button
+            type="button"
+            className="navbar-create"
+            aria-haspopup="menu"
+            aria-expanded={isCreateOpen}
+            onClick={handleCreateClick}
+          >
+            <FiPlus aria-hidden="true" />
+            Create
+          </button>
+
+          {activePopup === "create-menu" && (
+            <CreateMenu onSelectCreateBoard={() => setActivePopup("create-board")} />
+          )}
+
+          {activePopup === "create-board" && (
+            <CreateBoardForm
+              onBack={() => setActivePopup("create-menu")}
+              onClose={closePopup}
+              onCreated={onBoardCreated}
+            />
+          )}
+        </div>
       </div>
 
       <div className="navbar-right">
@@ -46,19 +87,18 @@ function Navbar() {
           <FiBell />
         </button>
 
-
-        <div className="navbar-account">
+        <div className="navbar-account" ref={accountRef}>
           <button
             type="button"
             className="navbar-avatar"
             aria-label="Account menu"
-            aria-expanded={isMenuOpen}
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            aria-expanded={activePopup === "account"}
+            onClick={handleAccountClick}
           >
             {getInitials(name)}
           </button>
 
-          {isMenuOpen && (
+          {activePopup === "account" && (
             <div className="navbar-menu">
               <strong>{name}</strong>
               <span>{user.email}</span>

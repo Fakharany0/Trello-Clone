@@ -1,0 +1,25 @@
+.boards-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4);
+}
+
+.boards-section + .boards-section {
+  margin-top: var(--space-8);
+}
+
+.boards-section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+}
+
+.boards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-4);
+}
