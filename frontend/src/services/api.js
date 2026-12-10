@@ -50,6 +50,13 @@ export async function createBoard(title) {
   return request("/boards", { method: "POST", body: { title } });
 }
 
+export function getBoard(boardId) {
+  return request(`/boards/${boardId}`);
+}
+
+export function getBoards() {
+  return request("/boards");
+}
 
 export async function signup({ fullName, username, email, password }) {
   const response = await fetch("/api/auth/signup", {
@@ -67,9 +74,6 @@ export async function signup({ fullName, username, email, password }) {
   return response.json();
 }
 
-export function getBoards() {
-  return request("/boards");
-}
 
 export async function login({ email, password }) {
   const response = await fetch("http://localhost:5000/api/auth/login", {

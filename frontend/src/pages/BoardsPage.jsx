@@ -6,6 +6,7 @@ import CreateBoardTile from "../components/board/CreateBoardTile";
 import FormMessage from "../components/common/FormMessage";
 import { getBoards } from "../services/api";
 import "./BoardsPage.css";
+import Loading from "../components/common/Loading";
 
 function BoardsPage() {
   const [boards, setBoards] = useState({ owned: [], collaborating: [] });
@@ -49,7 +50,7 @@ function BoardsPage() {
             Your boards
           </h2>
           {isLoading ? (
-            <p>Loading...</p>
+            <Loading />
           ) : (
             <div className="boards-grid">
               {boards.owned.map((board) => (
