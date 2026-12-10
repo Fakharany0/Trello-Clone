@@ -1,0 +1,21 @@
+.board-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  min-height: 60px;
+  padding: 12px 24px;
+
+  background-color: rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(6px);
+}
+
+.board-title {
+  margin: 0;
+
+  font-size: 20px;
+  font-weight: 700;
+  color: white;
+
+  overflow-wrap: anywhere;
+}

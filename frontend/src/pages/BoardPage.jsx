@@ -1,14 +1,28 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
-import Navbar from "../components/common/NavBar";
-import FormMessage from "../components/common/FormMessage";
-import { getBoard } from "../services/api";
-import Loading from "../components/common/Loading";
 
+import Navbar from "../components/common/NavBar";
+import Loading from "../components/common/Loading";
+import FormMessage from "../components/common/FormMessage";
+
+import BoardHeader from "../components/board/BoardHeader";
+import BoardList from "../components/list/BoardList";
+import AddList from "../components/list/AddList";
+
+import { getBoard, createList } from "../services/api";
+
+import "./BoardPage.css";
 
 function BoardPage() {
   const { boardId } = useParams();
+
+  return <BoardView key={boardId} boardId={boardId} />; // react key prevents old board data when switching between boards
+}
+
+function BoardView({ boardId }) {
   const [board, setBoard] = useState(null);
+  const [lists, setLists] = useState([]);
+
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -18,17 +32,19 @@ function BoardPage() {
     async function loadBoard() {
       try {
         const data = await getBoard(boardId);
+
         if (!ignore) {
           setBoard(data.board);
-          setError("");
+          setLists(data.lists);
         }
       } catch (err) {
         if (!ignore) {
-          setBoard(null);
           setError(err.message);
         }
       } finally {
-        if (!ignore) setIsLoading(false);
+        if (!ignore) {
+          setIsLoading(false);
+        }
       }
     }
 
@@ -39,20 +55,34 @@ function BoardPage() {
     };
   }, [boardId]);
 
+  async function handleAddList(title) {
+    const data = await createList(boardId, title);
+
+    setLists((previousLists) => [...previousLists, data.list]);
+  }
+
   return (
-    <>
+    <div className="board-page">
       <Navbar />
-      <main style={{ padding: "var(--space-6)" }}>
-        {isLoading && <Loading />}
-        <FormMessage>{error}</FormMessage>
-        {board && (
-          <>
-            <h1>{board.title}</h1>
-            <p>Members: {board.memberIds.map((member) => member.fullName).join(", ")}</p>
-          </>
-        )}
-      </main>
-    </>
+
+      {isLoading && <Loading />}
+
+      <FormMessage>{error}</FormMessage>
+
+      {board && (
+        <>
+          <BoardHeader title={board.title} />
+
+          <main className="board-content">
+            {lists.map((list) => (
+              <BoardList key={list._id} list={list} />
+            ))}
+
+            <AddList onAddList={handleAddList} />
+          </main>
+        </>
+      )}
+    </div>
   );
 }
 

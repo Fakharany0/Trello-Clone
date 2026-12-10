@@ -45,7 +45,6 @@ async function request(path, { method = "GET", body } = {}) {
   return data;
 }
 
-
 export async function createBoard(title) {
   return request("/boards", { method: "POST", body: { title } });
 }
@@ -56,6 +55,13 @@ export function getBoard(boardId) {
 
 export function getBoards() {
   return request("/boards");
+}
+
+export function createList(boardId, title) {
+  return request(`/boards/${boardId}/lists`, {
+    method: "POST",
+    body: { title },
+  });
 }
 
 export async function signup({ fullName, username, email, password }) {
@@ -74,7 +80,6 @@ export async function signup({ fullName, username, email, password }) {
   return response.json();
 }
 
-
 export async function login({ email, password }) {
   const response = await fetch("http://localhost:5000/api/auth/login", {
     method: "POST",
@@ -91,7 +96,7 @@ export async function login({ email, password }) {
 
   return response.json();
 }
-  
+
 export function getMe() {
   return request("/auth/me");
 }

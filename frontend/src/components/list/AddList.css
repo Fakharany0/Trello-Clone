@@ -1,0 +1,103 @@
+.open-add-list-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  flex-shrink: 0;
+
+  width: 280px;
+  padding: 14px;
+
+  border: none;
+  border-radius: 12px;
+
+  background-color: rgba(255, 255, 255, 0.25);
+
+  color: white;
+  font-size: 15px;
+  font-weight: 500;
+
+  cursor: pointer;
+}
+
+.open-add-list-button:hover {
+  background-color: rgba(255, 255, 255, 0.35);
+}
+
+.add-list-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  flex-shrink: 0;
+
+  width: 280px;
+  padding: 10px;
+
+  background-color: #f1f2f4;
+  border-radius: 12px;
+}
+
+.add-list-input {
+  width: 100%;
+  padding: 10px;
+
+  border: 2px solid #0c66e4;
+  border-radius: 6px;
+
+  background-color: white;
+  color: #172b4d;
+
+  font-size: 14px;
+}
+
+.add-list-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.submit-list-button {
+  padding: 8px 14px;
+
+  border: none;
+  border-radius: 6px;
+
+  background-color: #0c66e4;
+  color: white;
+
+  font-weight: 500;
+
+  cursor: pointer;
+}
+
+.submit-list-button:hover {
+  background-color: #0055cc;
+}
+
+.submit-list-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cancel-list-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 8px;
+
+  border: none;
+  border-radius: 6px;
+
+  background: transparent;
+
+  color: #172b4d;
+  font-size: 20px;
+
+  cursor: pointer;
+}
+
+.cancel-list-button:hover {
+  background-color: #dcdfe4;
+}

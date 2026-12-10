@@ -1,0 +1,89 @@
+.board-list {
+  display: flex;
+  flex-direction: column;
+
+  flex-shrink: 0;
+
+  width: 280px;
+  max-height: 100%;
+
+  padding: 8px;
+
+  background-color: #f1f2f4;
+  border-radius: 12px;
+
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+
+  color: #172b4d;
+}
+
+.list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 8px 12px;
+}
+
+.list-title {
+  margin: 0;
+
+  font-size: 15px;
+  font-weight: 600;
+
+  overflow-wrap: anywhere;
+}
+
+.list-cards {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+
+  overflow-y: auto;
+}
+
+.add-card-button {
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+
+  padding: 8px 12px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: transparent;
+
+  color: inherit;
+  font-size: 14px;
+  font-weight: 500;
+
+  text-align: left;
+}
+
+.add-card-button:disabled {
+  cursor: default;
+  opacity: 0.8;
+}
+
+.board-list[data-color="0"] {
+  background-color: #eed8ff;
+  color: #522c69;
+}
+
+.board-list[data-color="1"] {
+  background-color: #f8eb91;
+  color: #624c09;
+}
+
+.board-list[data-color="2"] {
+  background-color: #baf3df;
+  color: #155843;
+}
+
+.board-list[data-color="3"] {
+  background-color: #f1f2f4;
+  color: #172b4d;
+}

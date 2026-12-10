@@ -21,6 +21,6 @@ const listSchema = new mongoose.Schema({
     }
 });
 
-listSchema.index({ boardId: 1, position: 1 });
+listSchema.index({ boardId: 1, position: 1 }, {unique: true});
 
 module.exports = mongoose.model("List", listSchema);
