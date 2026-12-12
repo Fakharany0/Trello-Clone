@@ -64,6 +64,19 @@ export function createList(boardId, title) {
   });
 }
 
+export function renameList(listId, title) {
+  return request(`/lists/${listId}`, {
+    method: "PATCH",
+    body: { title },
+  });
+}
+
+export function deleteList(listId) {
+  return request(`/lists/${listId}`, {
+    method: "DELETE",
+  });
+}
+
 export async function signup({ fullName, username, email, password }) {
   const response = await fetch("/api/auth/signup", {
     method: "POST",

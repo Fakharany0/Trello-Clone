@@ -1,16 +1,12 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
-
 import Navbar from "../components/common/NavBar";
 import Loading from "../components/common/Loading";
 import FormMessage from "../components/common/FormMessage";
-
 import BoardHeader from "../components/board/BoardHeader";
 import BoardList from "../components/list/BoardList";
 import AddList from "../components/list/AddList";
-
-import { getBoard, createList } from "../services/api";
-
+import { getBoard, createList, renameList, deleteList } from "../services/api";
 import "./BoardPage.css";
 
 function BoardPage() {
@@ -61,6 +57,24 @@ function BoardView({ boardId }) {
     setLists((previousLists) => [...previousLists, data.list]);
   }
 
+  async function handleRenameList(listId, title) {
+    const renamedList = await renameList(listId, title);
+
+    setLists((previousLists) =>
+      previousLists.map((list) =>
+        list._id === listId ? renamedList.list : list,
+      ),
+    );
+  }
+
+  async function handleDeleteList(listId) {
+    await deleteList(listId);
+
+    setLists((previousLists) =>
+      previousLists.filter((list) => list._id !== listId),
+    );
+  }
+
   return (
     <div className="board-page">
       <Navbar />
@@ -75,7 +89,12 @@ function BoardView({ boardId }) {
 
           <main className="board-content">
             {lists.map((list) => (
-              <BoardList key={list._id} list={list} />
+              <BoardList
+                key={list._id}
+                list={list}
+                onRename={handleRenameList}
+                onDelete={handleDeleteList}
+              />
             ))}
 
             <AddList onAddList={handleAddList} />

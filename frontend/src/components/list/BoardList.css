@@ -22,16 +22,33 @@
   align-items: center;
   justify-content: space-between;
 
-  padding: 8px 12px;
+  gap: 6px;
+  padding: 4px;
 }
 
 .list-title {
-  margin: 0;
+  flex: 1;
+  min-width: 0;
+
+  padding: 8px;
+
+  border: none;
+  border-radius: 6px;
+
+  background: transparent;
+  color: inherit;
 
   font-size: 15px;
   font-weight: 600;
 
+  text-align: left;
   overflow-wrap: anywhere;
+
+  cursor: pointer;
+}
+
+.list-title:hover {
+  background-color: rgba(0, 0, 0, 0.06);
 }
 
 .list-cards {
@@ -86,4 +103,226 @@
 .board-list[data-color="3"] {
   background-color: #f1f2f4;
   color: #172b4d;
+}
+
+/* Three dots menu */
+
+.list-menu {
+  position: relative;
+}
+
+.list-menu-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 32px;
+  height: 32px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: transparent;
+  color: inherit;
+
+  font-size: 20px;
+
+  cursor: pointer;
+}
+
+.list-menu-button:hover,
+.list-menu-button[aria-expanded="true"] {
+  background-color: rgba(0, 0, 0, 0.12);
+}
+
+/* Dropdown */
+
+.list-dropdown {
+  position: absolute;
+
+  top: calc(100% + 6px);
+  right: 0;
+
+  width: 230px;
+
+  padding: 6px;
+
+  background-color: white;
+  color: #172b4d;
+
+  border-radius: 10px;
+
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.15),
+    0 0 1px rgba(0, 0, 0, 0.3);
+
+  z-index: 100;
+}
+
+/* Dropdown header */
+
+.list-dropdown-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  position: relative;
+
+  padding: 12px;
+
+  margin-bottom: 6px;
+
+  border-bottom: 1px solid #dcdfe4;
+
+  color: #44546f;
+
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Close menu button */
+
+.close-menu-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  position: absolute;
+  right: 4px;
+
+  padding: 6px;
+
+  border: none;
+  border-radius: 6px;
+
+  background: transparent;
+  color: #44546f;
+
+  font-size: 18px;
+
+  cursor: pointer;
+}
+
+.close-menu-button:hover {
+  background-color: #f1f2f4;
+}
+
+/* Rename and delete options */
+
+.list-menu-item {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  width: 100%;
+  padding: 12px;
+
+  border: none;
+  border-radius: 6px;
+
+  background: transparent;
+  color: #172b4d;
+
+  font-size: 14px;
+
+  cursor: pointer;
+}
+
+.list-menu-item:hover {
+  background-color: #f1f2f4;
+}
+
+/* Delete option */
+
+.delete-list-button {
+  color: #ae2a19;
+}
+
+.delete-list-button:hover {
+  background-color: #ffeceb;
+}
+
+/* Rename form */
+
+.rename-list-form {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  gap: 8px;
+}
+
+.rename-list-input {
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 8px;
+
+  border: 2px solid #0c66e4;
+  border-radius: 6px;
+
+  outline: none;
+
+  background-color: white;
+  color: #172b4d;
+
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.rename-list-actions {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+}
+
+/* Save button */
+
+.save-rename-button {
+  padding: 8px 14px;
+
+  border: none;
+  border-radius: 6px;
+
+  background-color: #0c66e4;
+  color: white;
+
+  font-weight: 500;
+
+  cursor: pointer;
+}
+
+.save-rename-button:hover {
+  background-color: #0055cc;
+}
+
+.save-rename-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Cancel button */
+
+.cancel-rename-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 8px;
+
+  border: none;
+  border-radius: 6px;
+
+  background: transparent;
+  color: inherit;
+
+  font-size: 20px;
+
+  cursor: pointer;
+}
+
+.cancel-rename-button:hover {
+  background-color: rgba(0, 0, 0, 0.1);
 }
