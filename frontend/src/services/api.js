@@ -38,6 +38,7 @@ async function request(path, { method = "GET", body } = {}) {
   if (!response.ok) {
     if (response.status === 401) {
       clearToken();
+      window.dispatchEvent(new Event("auth:logout"));
     }
     throw new Error(data?.msg || "Something went wrong. Please try again.");
   }

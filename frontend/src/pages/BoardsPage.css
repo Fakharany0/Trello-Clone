@@ -4,22 +4,58 @@
   padding: var(--space-8) var(--space-4);
 }
 
-.boards-section + .boards-section {
-  margin-top: var(--space-8);
-}
-
-.boards-section-title {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-4);
-  color: var(--color-text-subtle);
-  font-size: var(--font-size-title);
-  font-weight: var(--font-weight-bold);
-}
-
 .boards-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: var(--space-4);
+}
+
+.boards-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+
+.boards-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.boards-field {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-subtle);
+}
+
+.boards-field select {
+  box-sizing: border-box;
+  width: 200px;
+  height: var(--control-height);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  font: inherit;
+  font-size: var(--font-size-body);
+  font-weight: 400;
+}
+
+.boards-empty {
+  color: var(--color-text-subtle);
+}
+
+.boards-load-more {
+  display: block;
+  margin: var(--space-6) auto;
+  padding: 6px var(--space-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: #f1f2f4;
+  font: inherit;
+  cursor: pointer;
 }

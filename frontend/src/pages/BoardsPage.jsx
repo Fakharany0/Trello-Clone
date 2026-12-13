@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { FiUser, FiUsers } from "react-icons/fi";
 import Navbar from "../components/common/NavBar";
 import BoardCard from "../components/board/BoardCard";
 import CreateBoardTile from "../components/board/CreateBoardTile";
@@ -12,6 +11,8 @@ function BoardsPage() {
   const [boards, setBoards] = useState({ owned: [], collaborating: [] });
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [filter, setFilter] = useState("all");
+  const [sort, setSort] = useState("newest");
 
   useEffect(() => {
     let ignore = false;
@@ -38,41 +39,52 @@ function BoardsPage() {
     setBoards((prev) => ({ ...prev, owned: [board, ...prev.owned] }));
   }
 
+  const visibleBoards = [...boards.owned, ...boards.collaborating];
+  const hasMore = boards.page < boards.totalPages;
+
   return (
     <>
       <Navbar onBoardCreated={handleBoardCreated} />
       <main className="boards-page">
         <FormMessage>{error}</FormMessage>
 
-        <section className="boards-section">
-          <h2 className="boards-section-title">
-            <FiUser aria-hidden="true" />
-            Your boards
-          </h2>
-          {isLoading ? (
-            <Loading />
-          ) : (
-            <div className="boards-grid">
-              {boards.owned.map((board) => (
-                <BoardCard key={board._id} board={board} />
-              ))}
-              <CreateBoardTile onCreated={handleBoardCreated} />
-            </div>
-          )}
-        </section>
+        <div className="boards-toolbar">
+          <div className="boards-controls">
+            <label className="boards-field">
+              Sort by
+              <select value={sort} onChange={(event) => setSort(event.target.value)}>
+                <option value="newest">Newest</option>
+                <option value="oldest">Oldest</option>
+                <option value="title">Alphabetically A-Z</option>
+              </select>
+            </label>
 
-        {boards.collaborating.length > 0 && (
-          <section className="boards-section">
-            <h2 className="boards-section-title">
-              <FiUsers aria-hidden="true" />
-              Shared with you
-            </h2>
-            <div className="boards-grid">
-              {boards.collaborating.map((board) => (
-                <BoardCard key={board._id} board={board} />
-              ))}
-            </div>
-          </section>
+            <label className="boards-field">
+              Filter by
+              <select value={filter} onChange={(event) => setFilter(event.target.value)}>
+                <option value="all">All boards</option>
+                <option value="owned">My boards</option>
+                <option value="shared">Shared with me</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        {isLoading ? (
+          <Loading />
+        ) : (
+          <div className="boards-grid">
+            {visibleBoards.map((board) => (
+              <BoardCard key={board._id} board={board} />
+            ))}
+            <CreateBoardTile onCreated={handleBoardCreated} />
+          </div>
+        )}
+
+        {hasMore && (
+          <button type="button" className="boards-load-more">
+            Load more
+          </button>
         )}
       </main>
     </>
@@ -80,7 +92,3 @@ function BoardsPage() {
 }
 
 export default BoardsPage;
-
-
-
-
