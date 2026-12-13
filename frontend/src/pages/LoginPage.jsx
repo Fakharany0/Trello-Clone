@@ -11,7 +11,7 @@ import { useAuth } from "../context/useAuth";
 function LoginPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  const { login: saveSession } = useAuth();
+  const { login: saveSession, sessionExpired } = useAuth();
   const navigate = useNavigate();
 
   async function handleSubmit(event) {
@@ -55,7 +55,7 @@ function LoginPage() {
           autoComplete="current-password"
           required
         />
-        <FormMessage>{error}</FormMessage>
+        <FormMessage>{error || (sessionExpired ? "Your session expired. Please log in again." : "")}</FormMessage>
         <FormMessage type="success">{success}</FormMessage>
         <Button type="submit">Log in</Button>
       </form>

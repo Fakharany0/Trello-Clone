@@ -1,5 +1,4 @@
 const express = require('express'); 
-const app = express(); 
 const auth_router = express.Router(); 
 const signup_middleware = require('../middleware/signup_middleware');
 const signup_controller = require('../controllers/signup_controller');

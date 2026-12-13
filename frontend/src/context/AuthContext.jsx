@@ -11,6 +11,7 @@ import { AuthContext } from "./authContextValue";
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [sessionExpired, setSessionExpired] = useState(false);
 
   useEffect(() => {
     async function loadUser() {
@@ -32,7 +33,17 @@ export function AuthProvider({ children }) {
     loadUser();
   }, []);
 
+  useEffect(() => {
+    const handleLogout = () => {
+      setUser(null);
+      setSessionExpired(true);
+    };
+    window.addEventListener("auth:logout", handleLogout);
+    return () => window.removeEventListener("auth:logout", handleLogout);
+  }, []);
+
   function login(token, userData) {
+    setSessionExpired(false);
     setToken(token);
     setUser(userData);
   }
@@ -43,7 +54,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, sessionExpired, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

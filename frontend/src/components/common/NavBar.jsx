@@ -45,6 +45,9 @@ function Navbar({ onBoardCreated }) {
           <SiTrello className="navbar-logo" aria-hidden="true" />
           <span>Trello</span>
         </Link>
+        <Link to="/boards" className="navbar-link">
+          Boards
+        </Link>
       </div>
 
       <div className="navbar-center">
@@ -102,6 +105,9 @@ function Navbar({ onBoardCreated }) {
             <div className="navbar-menu">
               <strong>{name}</strong>
               <span>{user.email}</span>
+              <Link to="/profile" onClick={closePopup}>
+                Profile
+              </Link>
               <button type="button" onClick={logout}>
                 Log out
               </button>

@@ -9,14 +9,14 @@ const login_controller = async (req, res, next) => {
 
     const existant_user = await User.findOne({ email }).select('+passwordHash');
     if (!existant_user) {
-      const error = new Error('User not found. Enter a valid email or sign up for a new account.');
-      error.status = 404;
+      const error = new Error('Invalid email or password');
+      error.status = 401;
       return next(error);
     }
 
     const correct_password = await bcrypt.compare(password, existant_user.passwordHash);
     if (!correct_password) {
-      const error = new Error('Incorrect password. Please try again.');
+      const error = new Error('Invalid email or password');
       error.status = 401;
       return next(error);
     }

@@ -4,12 +4,27 @@ import RegisterPage from './pages/RegisterPage'
 import ProtectedRoute from './components/common/ProtectedRoute'
 import BoardsPage from './pages/BoardsPage'
 import BoardPage from './pages/BoardPage'
+import PublicRoute from './components/common/PublicRoute'
 
 function App() {
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/signup" element={<RegisterPage />} />
+      <Route
+        path="/login"
+        element={
+          <PublicRoute>
+            <LoginPage />
+          </PublicRoute>
+        }
+      />
+      <Route
+        path="/signup"
+        element={
+          <PublicRoute>
+            <RegisterPage />
+          </PublicRoute>
+        }
+      />
       <Route
         path="/boards"
         element={
