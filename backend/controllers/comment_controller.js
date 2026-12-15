@@ -1,0 +1,33 @@
+const { addComment, getComments } = require("../services/comment_service");
+
+const add_comment_controller = async (req, res, next) => {
+  try {
+    const { cardId } = req.params;
+    const authorId = req.user._id;
+    const { content } = req.body;
+
+    const comment = await addComment(cardId, authorId, content);
+
+    return res.status(201).json({ comment });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const get_comments_controller = async (req, res, next) => {
+  try {
+    const { cardId } = req.params;
+    const page = Number(req.query.page) || 1;
+
+    const result = await getComments(cardId, page);
+
+    return res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = {
+  add_comment_controller,
+  get_comments_controller,
+};

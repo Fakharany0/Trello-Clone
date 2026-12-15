@@ -11,6 +11,14 @@ const validateCreateCard = require("../validators/validate_create_card");
 const create_card_controller = require("../controllers/create_card_controller");
 const delete_card_controller = require("../controllers/delete_card_controller");
 
+const validateComment = require("../validators/validate_comment");
+const getCard = require("../middleware/card_middleware");
+
+const {
+  add_comment_controller,
+  get_comments_controller,
+} = require("../controllers/comment_controller");
+
 // Create a card inside a list
 card_router.post(
   "/:listId/cards",
@@ -29,4 +37,22 @@ card_router.delete(
   delete_card_controller
 );
 
+// Add a comment to a card
+card_router.post(
+  "/:boardId/cards/:cardId/comments",
+  auth_middleware,
+  isBoardMember,
+  getCard,
+  validateComment,
+  add_comment_controller
+);
+
+// Get a card's comments
+card_router.get(
+  "/:boardId/cards/:cardId/comments",
+  auth_middleware,
+  isBoardMember,
+  getCard,
+  get_comments_controller
+);
 module.exports = card_router;
