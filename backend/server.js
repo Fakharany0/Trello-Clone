@@ -5,6 +5,7 @@ const mongoose = require('mongoose');
 const authRoutes = require('./routes/authRoutes');
 const boardRoutes = require('./routes/BoardRoutes');
 const listRoutes = require('./routes/ListRoutes');
+const cardRoutes = require('./routes/card_routes');
 const error = require('./middleware/errorHandler');
 const app = express();
 
@@ -13,6 +14,7 @@ app.use(express.json());
 app.use('/api/boards', boardRoutes);
 app.use('/api/lists', listRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/lists', cardRoutes);
 app.use(error);
 
 mongoose
