@@ -5,7 +5,7 @@
  * Keeps URLs and request details in one place.
  */
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = "/api";
 const TOKEN_KEY = "token";
 
 export function getToken() {
@@ -78,8 +78,34 @@ export function deleteList(listId) {
   });
 }
 
+export function getBoardInvitations(boardId, { page = 1, limit = 10 } = {}) {
+  const query = new URLSearchParams({ page: String(page), limit: String(limit) });
+  return request(`/boards/${boardId}/invitations?${query}`);
+}
+
+export function cancelBoardInvitation(boardId, invitationId) {
+  return request(`/boards/${boardId}/invitations/${invitationId}`, { method: "DELETE" });
+}
+
+export function removeBoardMember(boardId, userId) {
+  return request(`/boards/${boardId}/members/${userId}`, { method: "DELETE" });
+}
+
+export function getMyInvitations({ page = 1, limit = 10 } = {}) {
+  const query = new URLSearchParams({ page: String(page), limit: String(limit) });
+  return request(`/invitations?${query}`);
+}
+
+export function acceptInvitation(invitationId) {
+  return request(`/invitations/${invitationId}/accept`, { method: "POST" });
+}
+
+export function rejectInvitation(invitationId) {
+  return request(`/invitations/${invitationId}/reject`, { method: "POST" });
+}
+
 export async function signup({ fullName, username, email, password }) {
-  const response = await fetch("/api/auth/signup", {
+  const response = await fetch(`${API_URL}/auth/signup`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -95,7 +121,7 @@ export async function signup({ fullName, username, email, password }) {
 }
 
 export async function login({ email, password }) {
-  const response = await fetch("http://localhost:5000/api/auth/login", {
+  const response = await fetch(`${API_URL}/auth/login`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
