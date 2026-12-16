@@ -9,6 +9,7 @@ const create_invitation_controller = require('../controllers/create_invitation_c
 const get_board_invitations_controller = require('../controllers/get_board_invitations_controller');
 const cancel_board_invitation_controller = require('../controllers/cancel_board_invitation_controller');
 const remove_board_member_controller = require('../controllers/remove_board_member_controller');
+const get_board_content_controller = require('../controllers/get_board_content_controller');
 const auth_middleware = require('../middleware/auth_middleware');
 const get_board_controller = require('../controllers/get_board_controller');
 const { isBoardMember, isBoardOwner } = require('../middleware/access_middleware');
@@ -55,4 +56,12 @@ board_router.delete(
     isBoardOwner,
     remove_board_member_controller
 );
+
+board_router.get(
+  '/:boardId/content',
+  auth_middleware,
+  isBoardMember,
+  get_board_content_controller
+);
+
 module.exports = board_router; 

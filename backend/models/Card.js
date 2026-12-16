@@ -40,7 +40,14 @@ const cardSchema = new mongoose.Schema({
     createdAt: {
         type: Date,
         default: Date.now
-    }
+    },
+    labels: [
+    {
+        _id: false,
+        title: { type: String, required: true, trim: true },
+        color: { type: String, required: true, trim: true },
+    },
+],
 });
 
 cardSchema.index({ listId: 1, position: 1 });
