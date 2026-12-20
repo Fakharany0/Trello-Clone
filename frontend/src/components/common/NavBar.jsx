@@ -9,15 +9,20 @@ import CreateMenu from "../board/CreateMenu";
 import CreateBoardForm from "../board/CreateBoardForm";
 import "./NavBar.css";
 
+const SUPPORT_EMAIL = "trello_clone_support@gmail.com";
+// Opens a ready-to-send Gmail compose window (To and Subject already filled)
+const SUPPORT_LINK = `https://mail.google.com/mail/?view=cm&fs=1&to=${SUPPORT_EMAIL}&su=${encodeURIComponent("Trello Clone Support")}`;
+
 function getInitials(name = "") {
   return name.trim().split(/\s+/).slice(0, 2).map((word) => word[0].toUpperCase()).join("");
 }
 
 function Navbar({ onBoardCreated }) {
   const { user, logout } = useAuth();
-  // null | "create-menu" | "create-board" | "account"
+  // null | "create-menu" | "create-board" | "support" | "account"
   const [activePopup, setActivePopup] = useState(null);
   const createRef = useRef(null);
+  const supportRef = useRef(null);
   const accountRef = useRef(null);
   const name = user.fullName;
 
@@ -25,10 +30,15 @@ function Navbar({ onBoardCreated }) {
   const isCreateOpen = activePopup === "create-menu" || activePopup === "create-board";
 
   useClickOutside(createRef, closePopup, isCreateOpen);
+  useClickOutside(supportRef, closePopup, activePopup === "support");
   useClickOutside(accountRef, closePopup, activePopup === "account");
 
   function handleCreateClick() {
     setActivePopup(isCreateOpen ? null : "create-menu");
+  }
+
+  function handleSupportClick() {
+    setActivePopup(activePopup === "support" ? null : "support");
   }
 
   function handleAccountClick() {
@@ -83,9 +93,34 @@ function Navbar({ onBoardCreated }) {
       </div>
 
       <div className="navbar-right">
-        <button type="button" className="navbar-icon" aria-label="Feedback">
-          <FiVolume2 />
-        </button>
+        <div className="navbar-support" ref={supportRef}>
+          <button
+            type="button"
+            className="navbar-icon"
+            aria-label="Contact support"
+            aria-haspopup="menu"
+            aria-expanded={activePopup === "support"}
+            onClick={handleSupportClick}
+          >
+            <FiVolume2 />
+          </button>
+
+          {activePopup === "support" && (
+            <div className="navbar-menu navbar-menu-support">
+              <strong>Contact support</strong>
+              <span>Having a problem? Send us an email.</span>
+              <a
+                href={SUPPORT_LINK}
+                target="_blank"
+                rel="noreferrer"
+                onClick={closePopup}
+              >
+                {SUPPORT_EMAIL}
+              </a>
+            </div>
+          )}
+        </div>
+
         <button type="button" className="navbar-icon" aria-label="Notifications">
           <FiBell />
         </button>

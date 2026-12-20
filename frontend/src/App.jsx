@@ -4,6 +4,7 @@ import RegisterPage from './pages/RegisterPage'
 import ProtectedRoute from './components/common/ProtectedRoute'
 import BoardsPage from './pages/BoardsPage'
 import BoardPage from './pages/BoardPage'
+import ProfilePage from './pages/ProfilePage'
 import PublicRoute from './components/common/PublicRoute'
 
 function App() {
@@ -38,6 +39,14 @@ function App() {
         element={
           <ProtectedRoute>
             <BoardPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/profile"
+        element={
+          <ProtectedRoute>
+            <ProfilePage />
           </ProtectedRoute>
         }
       />

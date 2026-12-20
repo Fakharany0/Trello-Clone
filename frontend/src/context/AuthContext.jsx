@@ -53,8 +53,14 @@ export function AuthProvider({ children }) {
     setUser(null);
   }
 
+  function updateUser(userData) {
+    setUser(userData);
+  }
+
   return (
-    <AuthContext.Provider value={{ user, loading, sessionExpired, login, logout }}>
+    <AuthContext.Provider
+      value={{ user, loading, sessionExpired, login, logout, updateUser }}
+    >
       {children}
     </AuthContext.Provider>
   );

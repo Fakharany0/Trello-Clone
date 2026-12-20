@@ -1,0 +1,18 @@
+.profile-page {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4);
+}
+
+.profile-page h2 {
+  margin: var(--space-8) 0 var(--space-4);
+}
+
+.profile-card {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border: 1px solid #dcdfe4;
+  border-radius: 8px;
+  background: var(--color-surface);
+}

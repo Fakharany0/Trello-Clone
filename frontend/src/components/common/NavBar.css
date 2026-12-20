@@ -185,3 +185,16 @@
   background: #f1f2f4;
   color: inherit;
 }
+
+.navbar-support {
+  position: relative;
+}
+
+.navbar-menu-support {
+  min-width: 280px;
+}
+
+.navbar-menu-support span {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-small);
+}

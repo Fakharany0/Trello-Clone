@@ -140,3 +140,14 @@ export async function login({ email, password }) {
 export function getMe() {
   return request("/auth/me");
 }
+
+export function updateProfile({ fullName, username }) {
+  return request("/auth/me", { method: "PATCH", body: { fullName, username } });
+}
+
+export function changePassword({ currentPassword, newPassword }) {
+  return request("/auth/me/password", {
+    method: "PATCH",
+    body: { currentPassword, newPassword },
+  });
+}
