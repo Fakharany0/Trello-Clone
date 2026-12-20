@@ -180,3 +180,29 @@ export function changePassword({ currentPassword, newPassword }) {
     body: { currentPassword, newPassword },
   });
 }
+
+// Comments API
+
+export function getComments(listId, cardId, page = 1) {
+  return request(`/lists/${listId}/cards/${cardId}/comments?page=${page}`);
+}
+
+export function addComment(listId, cardId, content) {
+  return request(`/lists/${listId}/cards/${cardId}/comments`, {
+    method: "POST",
+    body: { content },
+  });
+}
+
+export function updateComment(listId, cardId, commentId, content) {
+  return request(`/lists/${listId}/cards/${cardId}/comments/${commentId}`, {
+    method: "PATCH",
+    body: { content },
+  });
+}
+
+export function deleteComment(listId, cardId, commentId) {
+  return request(`/lists/${listId}/cards/${cardId}/comments/${commentId}`, {
+    method: "DELETE",
+  });
+}

@@ -26,7 +26,7 @@ function BoardPage() {
 function BoardView({ boardId }) {
   const [board, setBoard] = useState(null);
   const [lists, setLists] = useState([]);
-  const [selectedCardId, setSelectedCardId] = useState(null);
+  const [selectedCard, setSelectedCard] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -106,7 +106,7 @@ function BoardView({ boardId }) {
     })),
   );
 
-  setSelectedCardId(null);
+  setSelectedCard(null);
 }
 
 function handleUpdateCard(updatedCard) {
@@ -141,21 +141,24 @@ function handleUpdateCard(updatedCard) {
                 onRename={handleRenameList}
                 onDelete={handleDeleteList}
                 onAddCard={handleAddCard}
-                onCardClick={setSelectedCardId}
+                onCardClick={(cardId, listId) =>
+                  setSelectedCard({ cardId, listId })
+                }
               />
             ))}
 
             <AddList onAddList={handleAddList} />
           </main>
-          {selectedCardId && (
+          {selectedCard && (
             <CardModal
               boardId={boardId}
-              cardId={selectedCardId}
-              onClose={() => setSelectedCardId(null)}
+              listId={selectedCard.listId}
+              cardId={selectedCard.cardId}
+              onClose={() => setSelectedCard(null)}
               onDelete={handleDeleteCard}
               onUpdate={handleUpdateCard}
             />
-          )}
+)}
         </>
       )}
     </div>

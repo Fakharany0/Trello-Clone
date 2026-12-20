@@ -170,7 +170,7 @@ function BoardList({ list, members, onRename, onDelete, onAddCard, onCardClick }
             key={card._id}
             card={card}
             members={members}
-            onClick={() => onCardClick(card._id)}
+            onClick={() => onCardClick(card._id, list._id)}
           />
         ))}
       </div>

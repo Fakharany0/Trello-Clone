@@ -61,10 +61,12 @@ card_router.patch(
   update_card_controller
 );
 
+
 // Add a comment to a card
 card_router.post(
-  "/:boardId/cards/:cardId/comments",
+  "/:listId/cards/:cardId/comments",
   auth_middleware,
+  getListBoard,
   isBoardMember,
   getCard,
   validateComment,
@@ -73,16 +75,19 @@ card_router.post(
 
 // Get a card's comments
 card_router.get(
-  "/:boardId/cards/:cardId/comments",
+  "/:listId/cards/:cardId/comments",
   auth_middleware,
+  getListBoard,
   isBoardMember,
   getCard,
   get_comments_controller
 );
 
+// Update a comment
 card_router.patch(
-  "/:boardId/cards/:cardId/comments/:commentId",
+  "/:listId/cards/:cardId/comments/:commentId",
   auth_middleware,
+  getListBoard,
   isBoardMember,
   getCard,
   validateComment,
@@ -91,10 +96,12 @@ card_router.patch(
 
 // Delete a comment
 card_router.delete(
-  "/:boardId/cards/:cardId/comments/:commentId",
+  "/:listId/cards/:cardId/comments/:commentId",
   auth_middleware,
+  getListBoard,
   isBoardMember,
   getCard,
   delete_comment_controller
 );
+
 module.exports = card_router;

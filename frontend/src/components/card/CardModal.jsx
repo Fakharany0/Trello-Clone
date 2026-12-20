@@ -5,7 +5,7 @@ import DueDatePicker from "./DueDatePicker";
 import CommentSection from "./CommentSection";
 import "./CardModal.css";
 
-function CardModal({ boardId, cardId, onClose, onDelete, onUpdate }) {
+function CardModal({ boardId, listId, cardId, onClose, onDelete, onUpdate }) {
   const [card, setCard] = useState(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -248,8 +248,8 @@ async function handleDeleteCard() {
         </div>
 
         <div className="card-modal-section">
-          <CommentSection />
-        </div>
+        <CommentSection listId={listId} cardId={cardId} />
+      </div>
 
         <div className="card-modal-section">
           <button

@@ -1,83 +1,147 @@
+
 import { useEffect, useState } from "react";
-import { getMe } from "../../services/api";
+import {
+  getMe,
+  getComments,
+  addComment,
+  updateComment,
+  deleteComment,
+} from "../../services/api";
 
-function CommentSection() {
+function CommentSection({ listId, cardId }) {
   const [content, setContent] = useState("");
-
   const [comments, setComments] = useState([]);
   const [currentUser, setCurrentUser] = useState(null);
 
-    useEffect(() => {
-        async function loadCurrentUser() {
-            try {
-                const data = await getMe();
-                setCurrentUser(data.user);
-            } catch (err) {
-                console.error("Failed to load current user:", err);
-            }
-        }
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
-        loadCurrentUser();
-    }, []);
-  function handleSubmit(event) {
-    event.preventDefault();
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
-    if (!content.trim()) return;
+  async function loadComments(page = 1, append = false) {
+    try {
+      setError("");
 
-    const newComment = {
-      _id: Date.now().toString(),
-      content: content.trim(),
-      authorId: currentUser,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
+      const data = await getComments(listId, cardId, page);
 
-    setComments((previousComments) => [
-      newComment,
-      ...previousComments,
-    ]);
+      setComments((previousComments) =>
+        append
+          ? [...previousComments, ...data.comments]
+          : data.comments
+      );
 
-    setContent("");
+      setCurrentPage(data.currentPage);
+      setTotalPages(data.totalPages);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsLoading(false);
+    }
   }
 
-  function handleEditComment(commentId) {
-  const comment = comments.find(
-    (item) => item._id === commentId
-  );
+  useEffect(() => {
+    async function initializeComments() {
+      setIsLoading(true);
+      setComments([]);
+      setCurrentPage(1);
+      setTotalPages(1);
 
-  const newContent = window.prompt(
-    "Edit your comment:",
-    comment.content
-  );
+      try {
+        const userData = await getMe();
+        setCurrentUser(userData.user || userData);
+      } catch (err) {
+        console.error("Failed to load current user:", err);
+      }
 
-  if (!newContent || !newContent.trim()) return;
+      await loadComments(1);
+    }
 
-  setComments((previousComments) =>
-    previousComments.map((item) =>
-      item._id === commentId
-        ? {
-            ...item,
-            content: newContent.trim(),
-            updatedAt: new Date().toISOString(),
-          }
-        : item
-    )
-  );
-}
+    initializeComments();
+  }, [listId, cardId]);
 
-function handleDeleteComment(commentId) {
-  const confirmed = window.confirm(
-    "Are you sure you want to delete this comment?"
-  );
+  async function handleSubmit(event) {
+    event.preventDefault();
 
-  if (!confirmed) return;
+    if (!content.trim() || isSubmitting) return;
 
-  setComments((previousComments) =>
-    previousComments.filter(
-      (item) => item._id !== commentId
-    )
-  );
-}
+    try {
+      setIsSubmitting(true);
+      setError("");
+
+      await addComment(listId, cardId, content.trim());
+
+      setContent("");
+      await loadComments(1);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function handleEditComment(commentId) {
+    const comment = comments.find(
+      (item) => item._id === commentId
+    );
+
+    if (!comment) return;
+
+    const newContent = window.prompt(
+      "Edit your comment:",
+      comment.content
+    );
+
+    if (!newContent || !newContent.trim()) return;
+
+    try {
+      setError("");
+
+      const data = await updateComment(
+        listId,
+        cardId,
+        commentId,
+        newContent.trim()
+      );
+
+      setComments((previousComments) =>
+        previousComments.map((item) =>
+          item._id === commentId ? data.comment : item
+        )
+      );
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleDeleteComment(commentId) {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this comment?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setError("");
+
+      await deleteComment(listId, cardId, commentId);
+
+      setComments((previousComments) =>
+        previousComments.filter(
+          (item) => item._id !== commentId
+        )
+      );
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleLoadMore() {
+    if (currentPage >= totalPages) return;
+
+    await loadComments(currentPage + 1, true);
+  }
 
   return (
     <div className="comment-section">
@@ -91,54 +155,82 @@ function handleDeleteComment(commentId) {
           rows={3}
         />
 
-        <button type="submit" disabled={!content.trim()}>
-          Comment
+        <button
+          type="submit"
+          disabled={!content.trim() || isSubmitting}
+        >
+          {isSubmitting ? "Sending..." : "Comment"}
         </button>
       </form>
 
+      {error && <p className="comment-error">{error}</p>}
+
       <div className="comments-list">
-        {comments.map((comment) => (
-          <div className="comment-item" key={comment._id}>
-            <strong>
-                {comment.authorId?.fullName || comment.authorId?.username || "Unknown User"}
-            </strong>
+        {isLoading ? (
+          <p>Loading comments...</p>
+        ) : comments.length === 0 ? (
+          <p>No comments yet.</p>
+        ) : (
+          comments.map((comment) => {
+            const authorId =
+              comment.authorId?._id || comment.authorId;
 
-            {comment.updatedAt !== comment.createdAt && (
-                <small> (Edited)</small>
-            )}
-            <p>{comment.content}</p>
+            const isOwnComment =
+              currentUser &&
+              String(authorId) === String(currentUser._id || currentUser.id);
 
-            <small>
-                {new Date(comment.createdAt).toLocaleString()}
-            </small>
+            const isEdited =
+              new Date(comment.updatedAt).getTime() >
+              new Date(comment.createdAt).getTime() + 1000;
 
-            {currentUser &&
-                comment.authorId?._id === currentUser._id && (
-                    <div className="comment-actions">
-                        <button
-                            type="button"
-                            onClick={() => handleEditComment(comment._id)}
-                        >
-                            Edit
-                        </button>
+            return (
+              <div className="comment-item" key={comment._id}>
+                <strong>
+                  {comment.authorId?.fullName ||
+                    comment.authorId?.username ||
+                    "Unknown User"}
+                </strong>
 
-                        <button
-                            type="button"
-                            onClick={() => handleDeleteComment(comment._id)}
-                        >
-                            Delete
-                        </button>
-                    </div>
+                {isEdited && <small> (Edited)</small>}
+
+                <p>{comment.content}</p>
+
+                <small>
+                  {new Date(comment.createdAt).toLocaleString()}
+                </small>
+
+                {isOwnComment && (
+                  <div className="comment-actions">
+                    <button
+                      type="button"
+                      onClick={() => handleEditComment(comment._id)}
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteComment(comment._id)}
+                    >
+                      Delete
+                    </button>
+                  </div>
                 )}
-          </div>
-        ))}
+              </div>
+            );
+          })
+        )}
       </div>
-      <button
-        type="button"
-        className="load-more-comments"
-      >
-        Load more
-      </button>
+
+      {!isLoading && currentPage < totalPages && (
+        <button
+          type="button"
+          className="load-more-comments"
+          onClick={handleLoadMore}
+        >
+          Load more
+        </button>
+      )}
     </div>
   );
 }
