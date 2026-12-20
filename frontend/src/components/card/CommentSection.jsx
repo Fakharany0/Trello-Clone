@@ -6,7 +6,9 @@ import {
   addComment,
   updateComment,
   deleteComment,
+  summarizeComments,
 } from "../../services/api";
+import AiSummary from "./AiSummary";
 
 function CommentSection({ listId, cardId }) {
   const [content, setContent] = useState("");
@@ -19,6 +21,8 @@ function CommentSection({ listId, cardId }) {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [summary, setSummary] = useState("");
+  const [isSummarizing, setIsSummarizing] = useState(false);
 
   async function loadComments(page = 1, append = false) {
     try {
@@ -143,9 +147,30 @@ function CommentSection({ listId, cardId }) {
     await loadComments(currentPage + 1, true);
   }
 
+  async function handleSummarize() {
+    try {
+        setIsSummarizing(true);
+        setError("");
+        setSummary("");
+
+        const data = await summarizeComments(listId, cardId);
+        setSummary(data.summary);
+    } catch (err) {
+        setError(err.message);
+    } finally {
+        setIsSummarizing(false);
+    }
+   }
+
   return (
     <div className="comment-section">
       <h3>Activity</h3>
+
+      <AiSummary
+        onSummarize={handleSummarize}
+        isSummarizing={isSummarizing || isLoading}
+        summary={summary}
+      />
 
       <form onSubmit={handleSubmit}>
         <textarea

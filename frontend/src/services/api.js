@@ -240,3 +240,9 @@ export function deleteComment(listId, cardId, commentId) {
     method: "DELETE",
   });
 }
+
+export function summarizeComments(listId, cardId) {
+  return request(`/lists/${listId}/cards/${cardId}/summarize`, {
+    method: "POST",
+  });
+}

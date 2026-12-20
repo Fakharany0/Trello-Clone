@@ -18,6 +18,7 @@ const getCard = require("../middleware/card_middleware");
 const get_card_details_controller = require("../controllers/get_card_details_controller");
 const validateUpdateCard = require("../validators/validate_update_card");
 const update_card_controller = require("../controllers/update_card_controller");
+const summarize_comments_controller = require("../controllers/ai_controller");
 
 const {
   add_comment_controller,
@@ -114,6 +115,16 @@ card_router.delete(
   isBoardMember,
   getCard,
   delete_comment_controller
+);
+
+// Generate an AI summary of a card's comments
+card_router.post(
+  "/:listId/cards/:cardId/summarize",
+  auth_middleware,
+  getListBoard,
+  isBoardMember,
+  getCard,
+  summarize_comments_controller
 );
 
 module.exports = card_router;
