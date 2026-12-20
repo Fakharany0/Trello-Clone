@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import {
@@ -43,7 +44,7 @@ import "./BoardPage.css";
 function BoardPage() {
   const { boardId } = useParams();
 
-  return <BoardView key={boardId} boardId={boardId} />; // react key prevents old board data when switching between boards
+  return <BoardView key={boardId} boardId={boardId} />;
 }
 
 function BoardView({ boardId }) {
@@ -60,6 +61,7 @@ function BoardView({ boardId }) {
   const [error, setError] = useState("");
   const navigate = useNavigate();
   const { user } = useAuth();
+
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: { distance: 8 },
@@ -107,8 +109,10 @@ function BoardView({ boardId }) {
   async function handleRenameBoard(title) {
     try {
       const data = await updateBoard(boardId, title);
-      // only take the title so we don't lose the populated members
-      setBoard((previousBoard) => ({ ...previousBoard, title: data.board.title }));
+      setBoard((previousBoard) => ({
+        ...previousBoard,
+        title: data.board.title,
+      }));
     } catch (err) {
       setError(err.message);
     }
@@ -118,6 +122,7 @@ function BoardView({ boardId }) {
     const confirmed = window.confirm(
       "Delete this board? Its lists, cards and comments will be deleted permanently.",
     );
+
     if (!confirmed) return;
 
     try {
@@ -127,9 +132,9 @@ function BoardView({ boardId }) {
       setError(err.message);
     }
   }
+
   async function handleAddList(title) {
     const data = await createList(boardId, title);
-
     setLists((previousLists) => [...previousLists, data.list]);
   }
 
@@ -138,7 +143,9 @@ function BoardView({ boardId }) {
 
     setLists((previousLists) =>
       previousLists.map((list) =>
-        list._id === listId ? { ...list, title: renamedList.list.title } : list,
+        list._id === listId
+          ? { ...list, title: renamedList.list.title }
+          : list,
       ),
     );
   }
@@ -167,7 +174,9 @@ function BoardView({ boardId }) {
     setLists((previousLists) =>
       previousLists.map((list) => ({
         ...list,
-        cards: (list.cards || []).filter((card) => card._id !== cardId),
+        cards: (list.cards || []).filter(
+          (card) => card._id !== cardId,
+        ),
       })),
     );
 
@@ -188,18 +197,26 @@ function BoardView({ boardId }) {
   function handleDragStart(event) {
     setDragSnapshot(lists);
     listOrderRef.current = lists;
+
     const activeType = event.active.data.current?.type;
 
-    setActiveCard(activeType === "card" ? event.active.data.current.card : null);
-    setActiveList(activeType === "list" ? event.active.data.current.list : null);
+    setActiveCard(
+      activeType === "card" ? event.active.data.current.card : null,
+    );
+
+    setActiveList(
+      activeType === "list" ? event.active.data.current.list : null,
+    );
   }
 
   function handleDragOver(event) {
     const { active, over } = event;
+
     if (!over) return;
 
     if (active.data.current?.type === "list") {
       const activeListId = String(active.id);
+
       const destinationListId =
         over.data.current?.type === "list"
           ? String(over.id)
@@ -211,6 +228,7 @@ function BoardView({ boardId }) {
         const sourceIndex = previousLists.findIndex(
           (list) => String(list._id) === activeListId,
         );
+
         const destinationIndex = previousLists.findIndex(
           (list) => String(list._id) === destinationListId,
         );
@@ -228,7 +246,9 @@ function BoardView({ boardId }) {
           sourceIndex,
           destinationIndex,
         );
+
         listOrderRef.current = nextLists;
+
         return nextLists;
       });
 
@@ -240,26 +260,37 @@ function BoardView({ boardId }) {
 
     setLists((previousLists) => {
       const sourceList = previousLists.find((list) =>
-        list.cards?.some((card) => String(card._id) === activeCardId),
+        list.cards?.some(
+          (card) => String(card._id) === activeCardId,
+        ),
       );
+
       const destinationList =
         over.data.current?.type === "list"
-          ? previousLists.find((list) => String(list._id) === overId)
+          ? previousLists.find(
+              (list) => String(list._id) === overId,
+            )
           : previousLists.find((list) =>
-              list.cards?.some((card) => String(card._id) === overId),
+              list.cards?.some(
+                (card) => String(card._id) === overId,
+              ),
             );
 
       if (!sourceList || !destinationList) return previousLists;
 
       const sourceCards = sourceList.cards || [];
+
       const sourceIndex = sourceCards.findIndex(
         (card) => String(card._id) === activeCardId,
       );
+
       const card = sourceCards[sourceIndex];
 
       if (!card) return previousLists;
 
-      if (String(sourceList._id) === String(destinationList._id)) {
+      if (
+        String(sourceList._id) === String(destinationList._id)
+      ) {
         const destinationIndex =
           over.data.current?.type === "list"
             ? sourceCards.length - 1
@@ -278,13 +309,18 @@ function BoardView({ boardId }) {
           String(list._id) === String(sourceList._id)
             ? {
                 ...list,
-                cards: arrayMove(sourceCards, sourceIndex, destinationIndex),
+                cards: arrayMove(
+                  sourceCards,
+                  sourceIndex,
+                  destinationIndex,
+                ),
               }
             : list,
         );
       }
 
       const destinationCards = destinationList.cards || [];
+
       const destinationIndex =
         over.data.current?.type === "list"
           ? destinationCards.length
@@ -295,6 +331,7 @@ function BoardView({ boardId }) {
       if (destinationIndex < 0) return previousLists;
 
       const nextDestinationCards = [...destinationCards];
+
       nextDestinationCards.splice(destinationIndex, 0, card);
 
       return previousLists.map((list) => {
@@ -307,8 +344,13 @@ function BoardView({ boardId }) {
           };
         }
 
-        if (String(list._id) === String(destinationList._id)) {
-          return { ...list, cards: nextDestinationCards };
+        if (
+          String(list._id) === String(destinationList._id)
+        ) {
+          return {
+            ...list,
+            cards: nextDestinationCards,
+          };
         }
 
         return list;
@@ -318,6 +360,7 @@ function BoardView({ boardId }) {
 
   async function handleDragEnd(event) {
     const { active, over } = event;
+
     setActiveCard(null);
     setActiveList(null);
 
@@ -333,14 +376,19 @@ function BoardView({ boardId }) {
           boardId,
           listOrderRef.current.map((list) => list._id),
         );
+
         const positionById = new Map(
-          data.lists.map((list) => [String(list._id), list.position]),
+          data.lists.map((list) => [
+            String(list._id),
+            list.position,
+          ]),
         );
 
         setLists((previousLists) =>
           previousLists.map((list) => ({
             ...list,
-            position: positionById.get(String(list._id)) ?? list.position,
+            position:
+              positionById.get(String(list._id)) ?? list.position,
           })),
         );
       } catch (err) {
@@ -354,9 +402,12 @@ function BoardView({ boardId }) {
     }
 
     const activeCardId = String(active.id);
+
     const destinationList =
       over.data.current?.type === "list"
-        ? lists.find((list) => String(list._id) === String(over.id))
+        ? lists.find(
+            (list) => String(list._id) === String(over.id),
+          )
         : lists.find((list) =>
             list.cards?.some(
               (card) => String(card._id) === String(over.id),
@@ -380,7 +431,12 @@ function BoardView({ boardId }) {
     }
 
     try {
-      await moveCard(boardId, activeCardId, destinationList._id, position);
+      await moveCard(
+        boardId,
+        activeCardId,
+        destinationList._id,
+        position,
+      );
     } catch (err) {
       if (dragSnapshot) setLists(dragSnapshot);
       setError(err.message);
@@ -391,6 +447,7 @@ function BoardView({ boardId }) {
 
   function handleDragCancel() {
     if (dragSnapshot) setLists(dragSnapshot);
+
     setDragSnapshot(null);
     setActiveCard(null);
     setActiveList(null);
@@ -405,7 +462,8 @@ function BoardView({ boardId }) {
     }));
   }
 
-  const isOwner = board && String(board.ownerId) === String(user?.id);
+  const isOwner =
+    board && String(board.ownerId) === String(user?.id);
 
   return (
     <div className="board-page">
@@ -419,20 +477,32 @@ function BoardView({ boardId }) {
         <>
           <BoardHeader board={board} />
 
-          <main className="board-content">
-            {lists.map((list) => (
-              <BoardList
-                key={list._id}
-                list={list}
-                members={board.memberIds}
-                onRename={handleRenameList}
-                onDelete={handleDeleteList}
-                onAddCard={handleAddCard}
-                onCardClick={(cardId, listId) =>
-                  setSelectedCard({ cardId, listId })
-                }
-              />
-            ))}
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCorners}
+            onDragStart={handleDragStart}
+            onDragOver={handleDragOver}
+            onDragEnd={handleDragEnd}
+            onDragCancel={handleDragCancel}
+          >
+            <SortableContext
+              items={lists.map((list) => list._id)}
+              strategy={horizontalListSortingStrategy}
+            >
+              <main className="board-content">
+                {lists.map((list) => (
+                  <BoardList
+                    key={list._id}
+                    list={list}
+                    members={board.memberIds}
+                    onRename={handleRenameList}
+                    onDelete={handleDeleteList}
+                    onAddCard={handleAddCard}
+                    onCardClick={(cardId, listId) =>
+                      setSelectedCard({ cardId, listId })
+                    }
+                  />
+                ))}
 
                 <AddList onAddList={handleAddList} />
               </main>
@@ -464,6 +534,7 @@ function BoardView({ boardId }) {
               onMembersChanged={handleMembersChanged}
             />
           )}
+
           {selectedCard && (
             <CardModal
               boardId={boardId}
