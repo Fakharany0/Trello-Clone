@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import getInitials from "../../utils/getInitials";
 import { Link } from "react-router";
 import { FiBell, FiPlus, FiSearch, FiVolume2 } from "react-icons/fi";
 import { TbGridDots } from "react-icons/tb";
@@ -12,10 +13,6 @@ import "./NavBar.css";
 const SUPPORT_EMAIL = "trello_clone_support@gmail.com";
 // Opens a ready-to-send Gmail compose window (To and Subject already filled)
 const SUPPORT_LINK = `https://mail.google.com/mail/?view=cm&fs=1&to=${SUPPORT_EMAIL}&su=${encodeURIComponent("Trello Clone Support")}`;
-
-function getInitials(name = "") {
-  return name.trim().split(/\s+/).slice(0, 2).map((word) => word[0].toUpperCase()).join("");
-}
 
 function Navbar({ onBoardCreated }) {
   const { user, logout } = useAuth();

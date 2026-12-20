@@ -6,7 +6,7 @@ import FormMessage from "../components/common/FormMessage";
 import BoardHeader from "../components/board/BoardHeader";
 import BoardList from "../components/list/BoardList";
 import AddList from "../components/list/AddList";
-import { getBoard, createList, renameList, deleteList } from "../services/api";
+import { getBoard, getBoardContent, createList, renameList, deleteList } from "../services/api";
 import "./BoardPage.css";
 
 function BoardPage() {
@@ -27,11 +27,14 @@ function BoardView({ boardId }) {
 
     async function loadBoard() {
       try {
-        const data = await getBoard(boardId);
+        const [boardData, contentData] = await Promise.all([
+          getBoard(boardId),
+          getBoardContent(boardId),
+        ]);
 
         if (!ignore) {
-          setBoard(data.board);
-          setLists(data.lists);
+          setBoard(boardData.board);
+          setLists(contentData.lists);
         }
       } catch (err) {
         if (!ignore) {
@@ -85,7 +88,7 @@ function BoardView({ boardId }) {
 
       {board && (
         <>
-          <BoardHeader title={board.title} />
+          <BoardHeader board={board} />
 
           <main className="board-content">
             {lists.map((list) => (

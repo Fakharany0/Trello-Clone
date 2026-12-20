@@ -19,3 +19,70 @@
 
   overflow-wrap: anywhere;
 }
+
+.board-title {
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--radius);
+}
+
+.board-title:hover {
+  background: rgb(255 255 255 / 20%);
+}
+
+.board-title-input {
+  min-width: 200px;
+  padding: 4px 8px;
+  border: 2px solid var(--color-focus);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.board-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.board-members {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.board-member-avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--color-on-primary);
+  background: var(--color-success);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+}
+
+.board-header-button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 32px;
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius);
+  color: white;
+  background: rgb(255 255 255 / 25%);
+  cursor: pointer;
+}
+
+.board-header-button:hover {
+  background: rgb(255 255 255 / 35%);
+}
+
+.board-header-danger:hover {
+  background: var(--color-danger);
+}

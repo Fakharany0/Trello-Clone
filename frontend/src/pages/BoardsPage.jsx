@@ -8,8 +8,11 @@ import "./BoardsPage.css";
 import Loading from "../components/common/Loading";
 
 function BoardsPage() {
-  const [boards, setBoards] = useState({ owned: [], collaborating: [] });
+  const [boards, setBoards] = useState([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("all");
   const [sort, setSort] = useState("newest");
@@ -19,8 +22,14 @@ function BoardsPage() {
 
     async function loadBoards() {
       try {
-        const data = await getBoards();
-        if (!ignore) setBoards(data);
+        const data = await getBoards({ sort, filter, page: 1 });
+
+        if (!ignore) {
+          setBoards(data.boards);
+          setPage(data.page);
+          setTotalPages(data.totalPages);
+          setError("");
+        }
       } catch (err) {
         if (!ignore) setError(err.message);
       } finally {
@@ -33,14 +42,41 @@ function BoardsPage() {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [sort, filter]);
 
-  function handleBoardCreated(board) {
-    setBoards((prev) => ({ ...prev, owned: [board, ...prev.owned] }));
+  function handleSortChange(event) {
+    setIsLoading(true);
+    setSort(event.target.value);
   }
 
-  const visibleBoards = [...boards.owned, ...boards.collaborating];
-  const hasMore = boards.page < boards.totalPages;
+  function handleFilterChange(event) {
+    setIsLoading(true);
+    setFilter(event.target.value);
+  }
+
+  async function handleLoadMore() {
+    setIsLoadingMore(true);
+
+    try {
+      const data = await getBoards({ sort, filter, page: page + 1 });
+
+      setBoards((previousBoards) => [...previousBoards, ...data.boards]);
+      setPage(data.page);
+      setTotalPages(data.totalPages);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsLoadingMore(false);
+    }
+  }
+
+  function handleBoardCreated(board) {
+    if (filter === "shared") return;
+
+    setBoards((previousBoards) => [board, ...previousBoards]);
+  }
+
+  const hasMore = page < totalPages;
 
   return (
     <>
@@ -52,7 +88,7 @@ function BoardsPage() {
           <div className="boards-controls">
             <label className="boards-field">
               Sort by
-              <select value={sort} onChange={(event) => setSort(event.target.value)}>
+              <select value={sort} onChange={handleSortChange}>
                 <option value="newest">Newest</option>
                 <option value="oldest">Oldest</option>
                 <option value="title">Alphabetically A-Z</option>
@@ -61,7 +97,7 @@ function BoardsPage() {
 
             <label className="boards-field">
               Filter by
-              <select value={filter} onChange={(event) => setFilter(event.target.value)}>
+              <select value={filter} onChange={handleFilterChange}>
                 <option value="all">All boards</option>
                 <option value="owned">My boards</option>
                 <option value="shared">Shared with me</option>
@@ -74,16 +110,21 @@ function BoardsPage() {
           <Loading />
         ) : (
           <div className="boards-grid">
-            {visibleBoards.map((board) => (
+            {boards.map((board) => (
               <BoardCard key={board._id} board={board} />
             ))}
             <CreateBoardTile onCreated={handleBoardCreated} />
           </div>
         )}
 
-        {hasMore && (
-          <button type="button" className="boards-load-more">
-            Load more
+        {hasMore && !isLoading && (
+          <button
+            type="button"
+            className="boards-load-more"
+            onClick={handleLoadMore}
+            disabled={isLoadingMore}
+          >
+            {isLoadingMore ? "Loading..." : "Load more"}
           </button>
         )}
       </main>

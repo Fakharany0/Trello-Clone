@@ -54,8 +54,13 @@ export function getBoard(boardId) {
   return request(`/boards/${boardId}`);
 }
 
-export function getBoards() {
-  return request("/boards");
+export function getBoardContent(boardId) {
+  return request(`/boards/${boardId}/content`);
+}
+
+export function getBoards({ sort = "newest", filter = "all", page = 1 } = {}) {
+  const query = new URLSearchParams({ sort, filter, page: String(page) });
+  return request(`/boards?${query}`);
 }
 
 export function createList(boardId, title) {
