@@ -6,7 +6,14 @@ import FormMessage from "../components/common/FormMessage";
 import BoardHeader from "../components/board/BoardHeader";
 import BoardList from "../components/list/BoardList";
 import AddList from "../components/list/AddList";
-import { getBoard, getBoardContent, createList, renameList, deleteList, createCard } from "../services/api";
+import {
+  getBoard,
+  getBoardContent,
+  createList,
+  renameList,
+  deleteList,
+  createCard,
+} from "../services/api";
 import "./BoardPage.css";
 
 function BoardPage() {
@@ -65,7 +72,7 @@ function BoardView({ boardId }) {
 
     setLists((previousLists) =>
       previousLists.map((list) =>
-        list._id === listId ? renamedList.list : list,
+        list._id === listId ? { ...list, title: renamedList.list.title } : list,
       ),
     );
   }
