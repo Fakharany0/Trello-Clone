@@ -6,7 +6,7 @@ import FormMessage from "../components/common/FormMessage";
 import BoardHeader from "../components/board/BoardHeader";
 import BoardList from "../components/list/BoardList";
 import AddList from "../components/list/AddList";
-import { getBoard, getBoardContent, createList, renameList, deleteList } from "../services/api";
+import { getBoard, getBoardContent, createList, renameList, deleteList, createCard } from "../services/api";
 import "./BoardPage.css";
 
 function BoardPage() {
@@ -78,6 +78,18 @@ function BoardView({ boardId }) {
     );
   }
 
+  async function handleAddCard(listId, title) {
+    const data = await createCard(listId, title);
+
+    setLists((previousLists) =>
+      previousLists.map((list) =>
+        list._id === listId
+          ? { ...list, cards: [...(list.cards || []), data.card] }
+          : list,
+      ),
+    );
+  }
+
   return (
     <div className="board-page">
       <Navbar />
@@ -95,8 +107,10 @@ function BoardView({ boardId }) {
               <BoardList
                 key={list._id}
                 list={list}
+                members={board.memberIds}
                 onRename={handleRenameList}
                 onDelete={handleDeleteList}
+                onAddCard={handleAddCard}
               />
             ))}
 

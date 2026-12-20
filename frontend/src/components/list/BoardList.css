@@ -326,3 +326,52 @@
 .cancel-rename-button:hover {
   background-color: rgba(0, 0, 0, 0.1);
 }
+
+/* Add card form */
+
+.add-card-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.add-card-input {
+  width: 100%;
+  padding: 10px;
+
+  border: 2px solid #0c66e4;
+  border-radius: 8px;
+
+  font-size: 14px;
+  outline: none;
+}
+
+.add-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.add-card-submit,
+.add-card-cancel {
+  padding: 7px 12px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.add-card-submit {
+  background: #0c66e4;
+  color: white;
+}
+
+.add-card-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.add-card-cancel {
+  background: transparent;
+  color: #626f86;
+}

@@ -3,15 +3,18 @@ import { FiMoreHorizontal, FiEdit2, FiTrash2, FiX } from "react-icons/fi";
 
 import useClickOutside from "../../hooks/useClickOutside";
 import FormMessage from "../common/FormMessage";
+import CardTile from "../card/CardTile";
 
 import "./BoardList.css";
 
-function BoardList({ list, onRename, onDelete }) {
+function BoardList({ list, members, onRename, onDelete, onAddCard }) {
   const [title, setTitle] = useState(list.title);
   const [isEditing, setIsEditing] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [isAddingCard, setIsAddingCard] = useState(false);
+  const [newCardTitle, setNewCardTitle] = useState("");
 
   const menuRef = useRef(null);
 
@@ -55,6 +58,26 @@ function BoardList({ list, onRename, onDelete }) {
       setError("");
 
       await onDelete(list._id);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  async function handleAddCard(event) {
+    event.preventDefault();
+
+    if (!newCardTitle.trim() || isLoading) return;
+
+    try {
+      setIsLoading(true);
+      setError("");
+
+      await onAddCard(list._id, newCardTitle.trim());
+
+      setNewCardTitle("");
+      setIsAddingCard(false);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -139,13 +162,64 @@ function BoardList({ list, onRename, onDelete }) {
 
       <FormMessage>{error}</FormMessage>
 
-      {isLoading && !isEditing && <p>Deleting...</p>}
+      {isLoading && !isEditing && !isAddingCard && <p>Deleting...</p>}
 
-      <div className="list-cards">{/* Cards will be displayed here */}</div>
+      <div className="list-cards">
+        {list.cards?.map((card) => (
+          <CardTile
+            key={card._id}
+            card={card}
+            members={members}
+          />
+        ))}
+      </div>
 
-      <button type="button" className="add-card-button" disabled>
-        + Add a card
-      </button>
+      {isAddingCard ? (
+        <form className="add-card-form" onSubmit={handleAddCard}>
+          <input
+            type="text"
+            className="add-card-input"
+            placeholder="Enter card title..."
+            value={newCardTitle}
+            onChange={(event) => setNewCardTitle(event.target.value)}
+            maxLength={200}
+            autoFocus
+            required
+            disabled={isLoading}
+          />
+
+          <div className="add-card-actions">
+            <button
+              type="submit"
+              className="add-card-submit"
+              disabled={!newCardTitle.trim() || isLoading}
+            >
+              {isLoading ? "Adding..." : "Add card"}
+            </button>
+
+            <button
+              type="button"
+              className="add-card-cancel"
+              onClick={() => {
+                setIsAddingCard(false);
+                setNewCardTitle("");
+              }}
+              disabled={isLoading}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      ) : (
+        <button
+          type="button"
+          className="add-card-button"
+          onClick={() => setIsAddingCard(true)}
+          disabled={isLoading}
+        >
+          + Add a card
+        </button>
+      )}
     </section>
   );
 }

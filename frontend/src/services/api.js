@@ -83,6 +83,13 @@ export function deleteList(listId) {
   });
 }
 
+export function createCard(listId, title) {
+  return request(`/lists/${listId}/cards`, {
+    method: "POST",
+    body: { title },
+  });
+}
+
 export function getBoardInvitations(boardId, { page = 1, limit = 10 } = {}) {
   const query = new URLSearchParams({ page: String(page), limit: String(limit) });
   return request(`/boards/${boardId}/invitations?${query}`);

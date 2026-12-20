@@ -1,0 +1,120 @@
+
+.card-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  padding: 12px;
+
+  background-color: #ffffff;
+  color: #172b4d;
+
+  border-radius: 10px;
+
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+
+  cursor: pointer;
+  transition: box-shadow 0.2s ease;
+}
+
+.card-tile:hover {
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Labels */
+
+.card-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.card-label {
+  width: 40px;
+  height: 8px;
+
+  border-radius: 4px;
+}
+
+/* Title */
+
+.card-tile-title {
+  margin: 0;
+
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+/* Due date */
+
+.card-due-date {
+  align-self: flex-start;
+
+  padding: 4px 7px;
+
+  border-radius: 4px;
+
+  background-color: #e9f2ff;
+  color: #0c66e4;
+
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.card-due-date.overdue {
+  background-color: #ffeceb;
+  color: #ae2a19;
+}
+
+.card-due-date.completed {
+  background-color: #dffcf0;
+  color: #216e4e;
+}
+
+/* Footer */
+
+.card-tile-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-assignees {
+  display: flex;
+  align-items: center;
+}
+
+.card-assignee-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 26px;
+  height: 26px;
+
+  margin-left: -4px;
+
+  border: 2px solid white;
+  border-radius: 50%;
+
+  background-color: #dfe1e6;
+  color: #172b4d;
+
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.card-assignee-avatar:first-child {
+  margin-left: 0;
+}
+
+/* Comment count */
+
+.card-comment-count {
+  color: #626f86;
+  font-size: 12px;
+}
