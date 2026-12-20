@@ -141,9 +141,11 @@ function handleUpdateCard(updatedCard) {
                 onRename={handleRenameList}
                 onDelete={handleDeleteList}
                 onAddCard={handleAddCard}
-                onCardClick={(cardId, listId) =>
-                  setSelectedCard({ cardId, listId })
-                }
+                onCardClick={(cardId, listId) => {
+                  console.log("Card ID:", cardId);
+                  console.log("List ID:", listId);
+                  setSelectedCard({ cardId, listId });
+                }}
               />
             ))}
 
