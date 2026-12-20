@@ -13,6 +13,7 @@ const delete_card_controller = require("../controllers/delete_card_controller");
 
 const validateComment = require("../validators/validate_comment");
 const getCard = require("../middleware/card_middleware");
+const get_card_details_controller = require("../controllers/get_card_details_controller");
 
 const {
   add_comment_controller,
@@ -35,6 +36,15 @@ card_router.delete(
   auth_middleware,
   isBoardMember,
   delete_card_controller
+);
+
+// Get card details
+card_router.get(
+  "/:boardId/cards/:cardId",
+  auth_middleware,
+  isBoardMember,
+  getCard,
+  get_card_details_controller
 );
 
 // Add a comment to a card

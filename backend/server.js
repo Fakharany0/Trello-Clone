@@ -16,6 +16,7 @@ app.use('/api/boards', boardRoutes);
 app.use('/api/lists', listRoutes);
 app.use('/api/invitations', invitationRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/boards', cardRoutes);
 app.use('/api/lists', cardRoutes);
 app.use(error);
 
