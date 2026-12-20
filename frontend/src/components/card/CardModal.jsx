@@ -44,6 +44,7 @@ function CardModal({ boardId, cardId, onClose, onDelete, onUpdate }) {
     });
 
     setCard(data.card);
+    onUpdate(data.card);
   } catch (err) {
     setError(err.message);
   } finally {
@@ -60,6 +61,7 @@ async function handleSaveTitle() {
     });
 
     setCard(data.card);
+    onUpdate(data.card);
     setTitle(data.card.title);
   } catch (err) {
     setError(err.message);
@@ -116,6 +118,7 @@ async function handleToggleCompletion() {
     });
 
     setCard(data.card);
+    onUpdate(data.card);
   } catch (err) {
     setError(err.message);
   } finally {
