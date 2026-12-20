@@ -1,4 +1,9 @@
-const { addComment, getComments } = require("../services/comment_service");
+const {
+  addComment,
+  getComments,
+  updateComment,
+  deleteComment,
+} = require("../services/comment_service");
 
 const add_comment_controller = async (req, res, next) => {
   try {
@@ -27,7 +32,44 @@ const get_comments_controller = async (req, res, next) => {
   }
 };
 
+const update_comment_controller = async (req, res, next) => {
+  try {
+    const { commentId } = req.params;
+    const { content } = req.body;
+
+    const comment = await updateComment(
+      commentId,
+      req.card._id,
+      req.user._id,
+      content
+    );
+
+    return res.status(200).json({ comment });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const delete_comment_controller = async (req, res, next) => {
+  try {
+    const { commentId } = req.params;
+
+    await deleteComment(
+      commentId,
+      req.card._id,
+      req.user._id,
+      req.board.ownerId
+    );
+
+    return res.status(200).json({ msg: "Comment deleted successfully" });
+  } catch (err) {
+    next(err);
+  }
+};
+
 module.exports = {
   add_comment_controller,
   get_comments_controller,
+  update_comment_controller,
+  delete_comment_controller,
 };

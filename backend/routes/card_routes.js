@@ -20,6 +20,8 @@ const update_card_controller = require("../controllers/update_card_controller");
 const {
   add_comment_controller,
   get_comments_controller,
+  update_comment_controller,
+  delete_comment_controller,
 } = require("../controllers/comment_controller");
 
 // Create a card inside a list
@@ -76,5 +78,23 @@ card_router.get(
   isBoardMember,
   getCard,
   get_comments_controller
+);
+
+card_router.patch(
+  "/:boardId/cards/:cardId/comments/:commentId",
+  auth_middleware,
+  isBoardMember,
+  getCard,
+  validateComment,
+  update_comment_controller
+);
+
+// Delete a comment
+card_router.delete(
+  "/:boardId/cards/:cardId/comments/:commentId",
+  auth_middleware,
+  isBoardMember,
+  getCard,
+  delete_comment_controller
 );
 module.exports = card_router;
