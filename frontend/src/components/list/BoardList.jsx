@@ -7,7 +7,7 @@ import CardTile from "../card/CardTile";
 
 import "./BoardList.css";
 
-function BoardList({ list, members, onRename, onDelete, onAddCard }) {
+function BoardList({ list, members, onRename, onDelete, onAddCard, onCardClick }) {
   const [title, setTitle] = useState(list.title);
   const [isEditing, setIsEditing] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -170,6 +170,7 @@ function BoardList({ list, members, onRename, onDelete, onAddCard }) {
             key={card._id}
             card={card}
             members={members}
+            onClick={() => onCardClick(card._id)}
           />
         ))}
       </div>

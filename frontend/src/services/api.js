@@ -90,6 +90,23 @@ export function createCard(listId, title) {
   });
 }
 
+export function getCardDetails(boardId, cardId) {
+  return request(`/boards/${boardId}/cards/${cardId}`);
+}
+
+export function updateCard(boardId, cardId, updates) {
+  return request(`/boards/${boardId}/cards/${cardId}`, {
+    method: "PATCH",
+    body: updates,
+  });
+}
+
+export function deleteCard(boardId, cardId) {
+  return request(`/boards/${boardId}/cards/${cardId}`, {
+    method: "DELETE",
+  });
+}
+
 export function getBoardInvitations(boardId, { page = 1, limit = 10 } = {}) {
   const query = new URLSearchParams({ page: String(page), limit: String(limit) });
   return request(`/boards/${boardId}/invitations?${query}`);

@@ -2,7 +2,7 @@
 import getInitials from "../../utils/getInitials";
 import "./CardTile.css";
 
-function CardTile({ card, members = [] })  {
+function CardTile({ card, members = [], onClick }) {
   const assignedMembers = members.filter((member) =>
     card.assignedUserIds.some(
       (userId) => String(userId) === String(member._id),
@@ -15,7 +15,18 @@ function CardTile({ card, members = [] })  {
     new Date(card.dueDate) < new Date();
 
   return (
-    <article className="card-tile">
+    <article
+      className="card-tile"
+      onClick={onClick}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onClick?.();
+        }
+      }}
+    >
       {card.labels?.length > 0 && (
         <div className="card-labels">
           {card.labels.map((label, index) => (

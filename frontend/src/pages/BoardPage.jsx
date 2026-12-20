@@ -6,6 +6,7 @@ import FormMessage from "../components/common/FormMessage";
 import BoardHeader from "../components/board/BoardHeader";
 import BoardList from "../components/list/BoardList";
 import AddList from "../components/list/AddList";
+import CardModal from "../components/card/CardModal";
 import {
   getBoard,
   getBoardContent,
@@ -25,7 +26,7 @@ function BoardPage() {
 function BoardView({ boardId }) {
   const [board, setBoard] = useState(null);
   const [lists, setLists] = useState([]);
-
+  const [selectedCardId, setSelectedCardId] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -97,6 +98,17 @@ function BoardView({ boardId }) {
     );
   }
 
+  function handleDeleteCard(cardId) {
+  setLists((previousLists) =>
+    previousLists.map((list) => ({
+      ...list,
+      cards: (list.cards || []).filter((card) => card._id !== cardId),
+    })),
+  );
+
+  setSelectedCardId(null);
+}
+
   return (
     <div className="board-page">
       <Navbar />
@@ -118,11 +130,20 @@ function BoardView({ boardId }) {
                 onRename={handleRenameList}
                 onDelete={handleDeleteList}
                 onAddCard={handleAddCard}
+                onCardClick={setSelectedCardId}
               />
             ))}
 
             <AddList onAddList={handleAddList} />
           </main>
+          {selectedCardId && (
+            <CardModal
+              boardId={boardId}
+              cardId={selectedCardId}
+              onClose={() => setSelectedCardId(null)}
+              onDelete={handleDeleteCard}
+            />
+          )}
         </>
       )}
     </div>
