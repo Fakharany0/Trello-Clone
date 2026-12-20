@@ -2,6 +2,8 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
+const http = require('http');
+const initSocket = require('./socket');
 const authRoutes = require('./routes/authRoutes');
 const boardRoutes = require('./routes/BoardRoutes');
 const listRoutes = require('./routes/ListRoutes');
@@ -9,6 +11,9 @@ const invitationRoutes = require('./routes/InvitationRoutes');
 const cardRoutes = require('./routes/card_routes');
 const error = require('./middleware/errorHandler');
 const app = express();
+
+const server = http.createServer(app);
+app.set('io', initSocket(server));
 
 app.use(cors());
 app.use(express.json());
@@ -30,6 +35,6 @@ app.get('/', (req, res) => {
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
+server.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
