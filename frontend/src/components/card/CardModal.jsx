@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getCardDetails, updateCard, deleteCard } from "../../services/api";
 import LabelPicker from "./LabelPicker";
 import DueDatePicker from "./DueDatePicker";
+import CommentSection from "./CommentSection";
 import "./CardModal.css";
 
 function CardModal({ boardId, cardId, onClose, onDelete, onUpdate }) {
@@ -244,6 +245,10 @@ async function handleDeleteCard() {
             selectedLabels={card.labels || []}
             onChange={handleSaveLabels}
           />
+        </div>
+
+        <div className="card-modal-section">
+          <CommentSection />
         </div>
 
         <div className="card-modal-section">
