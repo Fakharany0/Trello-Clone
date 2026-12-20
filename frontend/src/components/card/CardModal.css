@@ -296,3 +296,164 @@
   font-size: 18px;
   line-height: 1;
 }
+
+/* Members Picker */
+.member-picker {
+  position: relative;
+}
+
+.member-picker > button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  background-color: #f1f2f4;
+  color: #172b4d;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.member-picker > button:hover {
+  background-color: #dfe1e6;
+}
+
+.member-popup {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 10;
+
+  width: 320px;
+  max-width: 100%;
+  max-height: 350px;
+  overflow-y: auto;
+
+  padding: 12px;
+
+  background-color: white;
+  border: 1px solid #dfe1e6;
+  border-radius: 10px;
+
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.member-popup header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  margin-bottom: 12px;
+  color: #44546f;
+}
+
+.member-popup header button {
+  position: absolute;
+  right: 0;
+
+  width: 32px;
+  height: 32px;
+
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+
+  color: #44546f;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.member-popup header button:hover {
+  background-color: #f1f2f4;
+}
+
+.member-popup input {
+  width: 100%;
+  padding: 9px 10px;
+  margin-bottom: 16px;
+
+  border: 1px solid #8590a2;
+  border-radius: 5px;
+
+  font-size: 14px;
+  color: #172b4d;
+}
+
+.member-popup input:focus {
+  outline: 2px solid #0c66e4;
+  outline-offset: 0;
+  border-color: transparent;
+}
+
+.member-popup > strong {
+  display: block;
+  margin-bottom: 8px;
+
+  font-size: 12px;
+  color: #44546f;
+}
+
+.member-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  width: 100%;
+  padding: 7px 8px;
+
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+
+  text-align: left;
+  color: #172b4d;
+  cursor: pointer;
+}
+
+.member-row:hover {
+  background-color: #f1f2f4;
+}
+
+.member-row[aria-pressed="true"] {
+  background-color: #e9f2ff;
+}
+
+.member-row[aria-pressed="true"]:hover {
+  background-color: #cce0ff;
+}
+
+.member-row .card-assignee-avatar {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+
+  margin: 0;
+  border: none;
+
+  background-color: #0c66e4;
+  color: white;
+  font-size: 12px;
+}
+
+.member-row span:nth-child(2) {
+  overflow-wrap: anywhere;
+}
+
+.member-row b {
+  margin-left: auto;
+  color: #0c66e4;
+  font-size: 18px;
+}
+
+.member-row:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.member-popup p {
+  padding: 8px;
+  font-size: 13px;
+}
+
+.member-popup p[role="alert"] {
+  color: #ae2a19;
+}

@@ -1,11 +1,20 @@
 import { useEffect, useState } from "react";
-import { getCardDetails, updateCard, deleteCard } from "../../services/api";
+import { getCardDetails, updateCard, deleteCard, setCardMember } from "../../services/api";
 import LabelPicker from "./LabelPicker";
 import DueDatePicker from "./DueDatePicker";
 import CommentSection from "./CommentSection";
+import AssigneePicker from "../cardModal/AssigneePicker";
 import "./CardModal.css";
 
-function CardModal({ boardId, listId, cardId, onClose, onDelete, onUpdate }) {
+function CardModal({
+  boardId,
+  listId,
+  cardId,
+  members = [],
+  onClose,
+  onDelete,
+  onUpdate,
+}) {  
   const [card, setCard] = useState(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -13,6 +22,7 @@ function CardModal({ boardId, listId, cardId, onClose, onDelete, onUpdate }) {
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [memberError, setMemberError] = useState("");
 
   useEffect(() => {
     async function loadCard() {
@@ -35,6 +45,31 @@ function CardModal({ boardId, listId, cardId, onClose, onDelete, onUpdate }) {
 
     loadCard();
   }, [boardId, cardId]);
+
+  async function handleToggleMember(userId, assigned) {
+    if (isSaving) return;
+
+    setIsSaving(true);
+    setMemberError("");
+    try {
+      const data = await setCardMember(
+        boardId,
+        cardId,
+        userId,
+        assigned
+      );
+
+      // Update the card inside the popup
+      setCard(data.card);
+      // Update the card tile on the board
+      onUpdate(data.card);
+
+    } catch (err) {
+      setMemberError(err.message);
+    } finally {
+      setIsSaving(false);
+    }
+  }
 
   async function handleSaveDescription() {
   try {
@@ -89,6 +124,7 @@ async function handleSaveDueDate() {
 }
 
 async function handleSaveLabels(labels) {
+  if (isSaving) return;
   try {
     setIsSaving(true);
 
@@ -188,6 +224,18 @@ async function handleDeleteCard() {
             {isSaving ? "Saving..." : "Save Title"}
           </button>
         </div>
+        <div className="card-modal-section">
+        <AssigneePicker
+          members={members}
+          assignedIds={
+            card.assignedUserIds ??
+            card.assignedMembers?.map((m) => m._id)
+          }
+          onToggle={handleToggleMember}
+          disabled={isSaving}
+          error={memberError}
+        />
+      </div>
         <div className="card-modal-section">
           <h3>Description</h3>
           <textarea

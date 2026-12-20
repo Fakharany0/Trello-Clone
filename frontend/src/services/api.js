@@ -127,6 +127,12 @@ export function deleteCard(boardId, cardId) {
   });
 }
 
+export function setCardMember(boardId, cardId, userId, assigned) {
+  return request(`/boards/${boardId}/cards/${cardId}/members/${userId}`, {
+    method: assigned ? "PUT" : "DELETE",
+  });
+}
+
 export function moveCard(boardId, cardId, listId, position) {
   return request(`/boards/${boardId}/cards/${cardId}/move`, {
     method: "PATCH",

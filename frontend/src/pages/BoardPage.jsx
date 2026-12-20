@@ -188,7 +188,9 @@ function BoardView({ boardId }) {
       previousLists.map((list) => ({
         ...list,
         cards: (list.cards || []).map((card) =>
-          card._id === updatedCard._id ? updatedCard : card,
+          card._id === updatedCard._id
+            ? { ...card, ...updatedCard }
+            : card,
         ),
       })),
     );
@@ -540,6 +542,7 @@ function BoardView({ boardId }) {
               boardId={boardId}
               listId={selectedCard.listId}
               cardId={selectedCard.cardId}
+              members={board.memberIds}
               onClose={() => setSelectedCard(null)}
               onDelete={handleDeleteCard}
               onUpdate={handleUpdateCard}
