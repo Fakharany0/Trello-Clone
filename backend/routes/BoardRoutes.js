@@ -9,12 +9,15 @@ const create_invitation_controller = require('../controllers/create_invitation_c
 const get_board_invitations_controller = require('../controllers/get_board_invitations_controller');
 const cancel_board_invitation_controller = require('../controllers/cancel_board_invitation_controller');
 const remove_board_member_controller = require('../controllers/remove_board_member_controller');
+const card_member_controller = require('../controllers/card_member_controller');
+const getCard = require('../middleware/card_middleware');
 const get_board_content_controller = require('../controllers/get_board_content_controller');
 const auth_middleware = require('../middleware/auth_middleware');
 const get_board_controller = require('../controllers/get_board_controller');
 const { isBoardMember, isBoardOwner } = require('../middleware/access_middleware');
 const validateCreateList = require("../validators/validate_create_list");
 const validateInvitation = require("../validators/validate_invitation");
+
 board_router.get('/:boardId', auth_middleware, isBoardMember, get_board_controller);
 board_router.post('/', auth_middleware, create_board_controller); 
 board_router.get('/', auth_middleware, get_boards_controller); 
@@ -26,6 +29,22 @@ board_router.post(
     create_list_controller
 );
 board_router.put('/:boardId', auth_middleware, isBoardMember, update_board_controller);
+// Assign a member to a card
+board_router.put(
+    "/:boardId/cards/:cardId/members/:userId",
+    auth_middleware,
+    isBoardMember,
+    getCard,
+    card_member_controller
+);
+// Unassign a member from a card
+board_router.delete(
+    "/:boardId/cards/:cardId/members/:userId",
+    auth_middleware,
+    isBoardMember,
+    getCard,
+    card_member_controller
+);
 board_router.delete('/:boardId', auth_middleware, isBoardMember, isBoardOwner, delete_board_controller);
 board_router.post(
     "/:boardId/invitations",
