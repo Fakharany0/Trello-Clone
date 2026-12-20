@@ -32,8 +32,87 @@ const createCard = async (listId, title, userId) => {
   return card;
 };
 
+const moveCard = async (card, boardId, destinationListId, position) => {
+  const sourceListId = card.listId;
+  const sourceList = await List.findOne({
+    _id: sourceListId,
+    boardId,
+  });
+  const destinationList = await List.findOne({
+    _id: destinationListId,
+    boardId,
+  });
+
+  if (!sourceList || !destinationList) {
+    return null;
+  }
+
+  const isSameList = String(sourceListId) === String(destinationListId);
+  const sourceCards = await Card.find({ listId: sourceListId })
+    .sort({ position: 1, _id: 1 })
+    .lean();
+
+  const cardId = String(card._id);
+  const movingCard = sourceCards.find(
+    (item) => String(item._id) === cardId
+  );
+
+  if (!movingCard) {
+    return null;
+  }
+
+  let destinationCards = [];
+  if (!isSameList) {
+    destinationCards = await Card.find({ listId: destinationListId })
+      .sort({ position: 1, _id: 1 })
+      .lean();
+  }
+
+  const sourceWithoutCard = sourceCards.filter(
+    (item) => String(item._id) !== cardId
+  );
+  const targetListLength = isSameList
+    ? sourceWithoutCard.length
+    : destinationCards.length;
+  const targetPosition = Math.min(position, targetListLength);
+
+  if (isSameList) {
+    sourceWithoutCard.splice(targetPosition, 0, movingCard);
+  } else {
+    destinationCards.splice(targetPosition, 0, movingCard);
+  }
+
+  const updates = [];
+  const addUpdates = (cards, listId) => {
+    cards.forEach((item, index) => {
+      updates.push({
+        updateOne: {
+          filter: { _id: item._id },
+          update: {
+            $set: {
+              listId,
+              position: index,
+            },
+          },
+        },
+      });
+    });
+  };
+
+  if (isSameList) {
+    addUpdates(sourceWithoutCard, sourceListId);
+  } else {
+    addUpdates(sourceWithoutCard, sourceListId);
+    addUpdates(destinationCards, destinationListId);
+  }
+
+  await Card.bulkWrite(updates);
+  return Card.findById(card._id).lean();
+};
+
 module.exports = {
   createCard,
+  moveCard,
 };
  /*
  function's workflow

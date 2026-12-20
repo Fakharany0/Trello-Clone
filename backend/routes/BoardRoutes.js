@@ -12,12 +12,13 @@ const remove_board_member_controller = require('../controllers/remove_board_memb
 const card_member_controller = require('../controllers/card_member_controller');
 const getCard = require('../middleware/card_middleware');
 const get_board_content_controller = require('../controllers/get_board_content_controller');
+const reorder_lists_controller = require('../controllers/reorder_lists_controller');
 const auth_middleware = require('../middleware/auth_middleware');
 const get_board_controller = require('../controllers/get_board_controller');
 const { isBoardMember, isBoardOwner } = require('../middleware/access_middleware');
 const validateCreateList = require("../validators/validate_create_list");
 const validateInvitation = require("../validators/validate_invitation");
-
+const validateReorderLists = require("../validators/validate_reorder_lists");
 board_router.get('/:boardId', auth_middleware, isBoardMember, get_board_controller);
 board_router.post('/', auth_middleware, create_board_controller); 
 board_router.get('/', auth_middleware, get_boards_controller); 
@@ -27,6 +28,13 @@ board_router.post(
     isBoardMember,
     validateCreateList,
     create_list_controller
+);
+board_router.patch(
+    "/:boardId/lists/reorder",
+    auth_middleware,
+    isBoardMember,
+    validateReorderLists,
+    reorder_lists_controller
 );
 board_router.put('/:boardId', auth_middleware, isBoardMember, update_board_controller);
 // Assign a member to a card

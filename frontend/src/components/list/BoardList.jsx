@@ -1,5 +1,17 @@
 import { useState, useRef } from "react";
-import { FiMoreHorizontal, FiEdit2, FiTrash2, FiX } from "react-icons/fi";
+import {
+  FiMoreHorizontal,
+  FiEdit2,
+  FiTrash2,
+  FiX,
+  FiMove,
+} from "react-icons/fi";
+import {
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 
 import useClickOutside from "../../hooks/useClickOutside";
 import FormMessage from "../common/FormMessage";
@@ -7,7 +19,46 @@ import CardTile from "../card/CardTile";
 
 import "./BoardList.css";
 
-function BoardList({ list, members, onRename, onDelete, onAddCard, onCardClick }) {
+function SortableCard({ card, listId, members, onCardClick }) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
+    id: card._id,
+    data: { type: "card", card, listId },
+  });
+
+  return (
+    <div
+      ref={setNodeRef}
+      className={`sortable-card${isDragging ? " is-dragging" : ""}`}
+      style={{
+        transform: CSS.Transform.toString(transform),
+        transition,
+      }}
+    >
+      <CardTile
+        card={card}
+        members={members}
+        dragProps={{ ...attributes, ...listeners }}
+        onClick={() => onCardClick(card._id, listId)}
+      />
+    </div>
+  );
+}
+
+function BoardList({
+  list,
+  members,
+  onRename,
+  onDelete,
+  onAddCard,
+  onCardClick,
+}) {
   const [title, setTitle] = useState(list.title);
   const [isEditing, setIsEditing] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -17,6 +68,18 @@ function BoardList({ list, members, onRename, onDelete, onAddCard, onCardClick }
   const [newCardTitle, setNewCardTitle] = useState("");
 
   const menuRef = useRef(null);
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
+    id: list._id,
+    data: { type: "list", list, listId: list._id },
+  });
 
   useClickOutside(menuRef, () => setIsMenuOpen(false), isMenuOpen);
 
@@ -86,7 +149,15 @@ function BoardList({ list, members, onRename, onDelete, onAddCard, onCardClick }
   }
 
   return (
-    <section className="board-list" data-color={list.position % 4}>
+    <section
+      ref={setNodeRef}
+      className={`board-list${isDragging ? " is-dragging" : ""}`}
+      data-color={list.position % 4}
+      style={{
+        transform: CSS.Transform.toString(transform),
+        transition,
+      }}
+    >
       <div className="list-header">
         {isEditing ? (
           <form className="rename-list-form" onSubmit={handleRename}>
@@ -122,6 +193,18 @@ function BoardList({ list, members, onRename, onDelete, onAddCard, onCardClick }
           </form>
         ) : (
           <>
+            <button
+              ref={setActivatorNodeRef}
+              type="button"
+              className="list-drag-handle"
+              disabled={isLoading}
+              aria-label={`Drag ${list.title}`}
+              {...attributes}
+              {...listeners}
+            >
+              <FiMove />
+            </button>
+
             <button
               className="list-title"
               onClick={startRename}
@@ -164,16 +247,22 @@ function BoardList({ list, members, onRename, onDelete, onAddCard, onCardClick }
 
       {isLoading && !isEditing && !isAddingCard && <p>Deleting...</p>}
 
-      <div className="list-cards">
-        {list.cards?.map((card) => (
-          <CardTile
-            key={card._id}
-            card={card}
-            members={members}
-            onClick={() => onCardClick(card._id, list._id)}
-          />
-        ))}
-      </div>
+      <SortableContext
+        items={list.cards?.map((card) => card._id) || []}
+        strategy={verticalListSortingStrategy}
+      >
+        <div className="list-cards">
+          {list.cards?.map((card) => (
+            <SortableCard
+              key={card._id}
+              card={card}
+              listId={list._id}
+              members={members}
+              onCardClick={onCardClick}
+            />
+          ))}
+        </div>
+      </SortableContext>
 
       {isAddingCard ? (
         <form className="add-card-form" onSubmit={handleAddCard}>

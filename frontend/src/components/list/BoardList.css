@@ -15,6 +15,15 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 
   color: #172b4d;
+
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.board-list.is-dragging {
+  opacity: 0.35;
 }
 
 .list-header {
@@ -24,6 +33,32 @@
 
   gap: 6px;
   padding: 4px;
+}
+
+.list-drag-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 28px;
+  height: 28px;
+
+  border: none;
+  border-radius: 6px;
+
+  background: transparent;
+  color: inherit;
+
+  cursor: grab;
+  touch-action: none;
+}
+
+.list-drag-handle:hover {
+  background-color: rgba(0, 0, 0, 0.1);
+}
+
+.list-drag-handle:active {
+  cursor: grabbing;
 }
 
 .list-title {
@@ -58,6 +93,14 @@
   gap: 8px;
 
   overflow-y: auto;
+}
+
+.sortable-card {
+  touch-action: none;
+}
+
+.sortable-card.is-dragging {
+  opacity: 0.35;
 }
 
 .add-card-button {

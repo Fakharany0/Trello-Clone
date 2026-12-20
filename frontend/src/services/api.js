@@ -96,6 +96,13 @@ export function deleteList(listId) {
   });
 }
 
+export function reorderLists(boardId, listIds) {
+  return request(`/boards/${boardId}/lists/reorder`, {
+    method: "PATCH",
+    body: { listIds },
+  });
+}
+
 export function createCard(listId, title) {
   return request(`/lists/${listId}/cards`, {
     method: "POST",
@@ -120,9 +127,23 @@ export function deleteCard(boardId, cardId) {
   });
 }
 
+export function moveCard(boardId, cardId, listId, position) {
+  return request(`/boards/${boardId}/cards/${cardId}/move`, {
+    method: "PATCH",
+    body: { listId, position },
+  });
+}
+
 export function getBoardInvitations(boardId, { page = 1, limit = 10 } = {}) {
   const query = new URLSearchParams({ page: String(page), limit: String(limit) });
   return request(`/boards/${boardId}/invitations?${query}`);
+}
+
+export function createBoardInvitation(boardId, email) {
+  return request(`/boards/${boardId}/invitations`, {
+    method: "POST",
+    body: { email },
+  });
 }
 
 export function cancelBoardInvitation(boardId, invitationId) {
