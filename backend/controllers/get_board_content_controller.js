@@ -1,6 +1,7 @@
 const List = require("../models/List");
 const Card = require("../models/Card");
 const Comment = require("../models/Comment");
+const { buildCardFilter } = require("../services/card_filter_service");
 
 module.exports = async function get_board_content_controller(req, res, next) {
   try {
@@ -11,7 +12,8 @@ module.exports = async function get_board_content_controller(req, res, next) {
       .sort({ position: 1 })
       .lean();
 
-    const cards = await Card.find({ boardId })
+    const filter = buildCardFilter(boardId, req.query, req.user._id);
+    const cards = await Card.find(filter)
       .select("listId title position labels dueDate isCompleted assignedUserIds")
       .sort({ position: 1, _id: 1 })
       .lean();
@@ -41,7 +43,7 @@ module.exports = async function get_board_content_controller(req, res, next) {
       list.cards.push(card);
     }
 
-    res.json({ lists });
+    res.json({ lists, matchCount: cards.length });
   } catch (error) {
     next(error);
   }

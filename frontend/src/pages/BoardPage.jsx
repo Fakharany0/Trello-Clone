@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import Navbar from "../components/common/NavBar";
 import Loading from "../components/common/Loading";
 import FormMessage from "../components/common/FormMessage";
@@ -10,6 +10,8 @@ import CardModal from "../components/card/CardModal";
 import {
   getBoard,
   getBoardContent,
+  updateBoard,
+  deleteBoard,
   createList,
   renameList,
   deleteList,
@@ -29,6 +31,7 @@ function BoardView({ boardId }) {
   const [selectedCard, setSelectedCard] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   useEffect(() => {
     let ignore = false;
@@ -62,6 +65,29 @@ function BoardView({ boardId }) {
     };
   }, [boardId]);
 
+  async function handleRenameBoard(title) {
+    try {
+      const data = await updateBoard(boardId, title);
+      // only take the title so we don't lose the populated members
+      setBoard((previousBoard) => ({ ...previousBoard, title: data.board.title }));
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleDeleteBoard() {
+    const confirmed = window.confirm(
+      "Delete this board? Its lists, cards and comments will be deleted permanently.",
+    );
+    if (!confirmed) return;
+
+    try {
+      await deleteBoard(boardId);
+      navigate("/boards");
+    } catch (err) {
+      setError(err.message);
+    }
+  }
   async function handleAddList(title) {
     const data = await createList(boardId, title);
 
@@ -99,26 +125,26 @@ function BoardView({ boardId }) {
   }
 
   function handleDeleteCard(cardId) {
-  setLists((previousLists) =>
-    previousLists.map((list) => ({
-      ...list,
-      cards: (list.cards || []).filter((card) => card._id !== cardId),
-    })),
-  );
+    setLists((previousLists) =>
+      previousLists.map((list) => ({
+        ...list,
+        cards: (list.cards || []).filter((card) => card._id !== cardId),
+      })),
+    );
 
-  setSelectedCard(null);
-}
+    setSelectedCard(null);
+  }
 
-function handleUpdateCard(updatedCard) {
-  setLists((previousLists) =>
-    previousLists.map((list) => ({
-      ...list,
-      cards: (list.cards || []).map((card) =>
-        card._id === updatedCard._id ? updatedCard : card,
-      ),
-    })),
-  );
-}
+  function handleUpdateCard(updatedCard) {
+    setLists((previousLists) =>
+      previousLists.map((list) => ({
+        ...list,
+        cards: (list.cards || []).map((card) =>
+          card._id === updatedCard._id ? updatedCard : card,
+        ),
+      })),
+    );
+  }
 
   return (
     <div className="board-page">
@@ -130,7 +156,11 @@ function handleUpdateCard(updatedCard) {
 
       {board && (
         <>
-          <BoardHeader board={board} />
+          <BoardHeader
+            board={board}
+            onRename={handleRenameBoard}
+            onDelete={handleDeleteBoard}
+          />
 
           <main className="board-content">
             {lists.map((list) => (
@@ -158,7 +188,7 @@ function handleUpdateCard(updatedCard) {
               onDelete={handleDeleteCard}
               onUpdate={handleUpdateCard}
             />
-)}
+          )}
         </>
       )}
     </div>

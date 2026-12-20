@@ -63,6 +63,19 @@ export function getBoards({ sort = "newest", filter = "all", page = 1 } = {}) {
   return request(`/boards?${query}`);
 }
 
+export function updateBoard(boardId, title) {
+  return request(`/boards/${boardId}`, {
+    method: "PUT",
+    body: { title },
+  });
+}
+
+export function deleteBoard(boardId) {
+  return request(`/boards/${boardId}`, {
+    method: "DELETE",
+  });
+}
+
 export function createList(boardId, title) {
   return request(`/boards/${boardId}/lists`, {
     method: "POST",
