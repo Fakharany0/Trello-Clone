@@ -15,6 +15,11 @@ const cardSchema = new mongoose.Schema({
         type: String,
         required: true
     },
+    description: {
+        type: String,
+        default: "",
+        maxlength: 2000
+    },
     position: {
         type: Number,
         required: true,
@@ -43,11 +48,20 @@ const cardSchema = new mongoose.Schema({
     },
     labels: [
     {
-        _id: false,
-        title: { type: String, required: true, trim: true },
-        color: { type: String, required: true, trim: true },
-    },
-],
+        title: {
+            type: String,
+            required: true,
+            trim: true
+        },
+        color: {
+            type: String,
+            required: true,
+            trim: true,
+            lowercase: true,
+            enum: ["green", "yellow", "orange", "red", "purple", "blue"]
+        }
+    }
+    ],
 });
 
 cardSchema.index({ listId: 1, position: 1 });

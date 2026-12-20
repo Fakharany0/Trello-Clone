@@ -14,12 +14,8 @@ const commentSchema = new mongoose.Schema({
     content: {
         type: String,
         required: true
-    },
-    createdAt: {
-        type: Date,
-        default: Date.now
     }
-});
+}, { timestamps: true });   // Mongoose automatically creates and manages createdAt and updatedAt
 
 commentSchema.index({ cardId: 1, createdAt: 1 });
 
