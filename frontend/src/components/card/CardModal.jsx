@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { getCardDetails, updateCard, deleteCard } from "../../services/api";
+import LabelPicker from "./LabelPicker";
+import DueDatePicker from "./DueDatePicker";
 import "./CardModal.css";
 
-function CardModal({ boardId, cardId, onClose, onDelete }) {
+function CardModal({ boardId, cardId, onClose, onDelete, onUpdate }) {
   const [card, setCard] = useState(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -75,6 +77,29 @@ async function handleSaveDueDate() {
     });
 
     setCard(data.card);
+    onUpdate(data.card);
+  } catch (err) {
+    setError(err.message);
+  } finally {
+    setIsSaving(false);
+  }
+}
+
+async function handleSaveLabels(labels) {
+  try {
+    setIsSaving(true);
+
+    const cleanLabels = labels.map((label) => ({
+      title: label.title,
+      color: label.color,
+    }));
+
+    const data = await updateCard(boardId, cardId, {
+      labels: cleanLabels,
+    });
+
+    setCard(data.card);
+    onUpdate(data.card);
   } catch (err) {
     setError(err.message);
   } finally {
@@ -181,11 +206,9 @@ async function handleDeleteCard() {
         <div className="card-modal-section">
           <h3>Due Date</h3>
 
-          <input
-            type="date"
-            className="card-due-date-input"
+          <DueDatePicker
             value={dueDate}
-            onChange={(event) => setDueDate(event.target.value)}
+            onChange={setDueDate}
           />
 
           <button
@@ -214,21 +237,10 @@ async function handleDeleteCard() {
         <div className="card-modal-section">
           <h3>Labels</h3>
 
-          {card.labels?.length > 0 ? (
-            <div className="card-modal-labels">
-              {card.labels.map((label, index) => (
-                <span
-                  key={`${label.title}-${index}`}
-                  className="card-modal-label"
-                  style={{ backgroundColor: label.color }}
-                >
-                  {label.title}
-                </span>
-              ))}
-            </div>
-          ) : (
-            <p>No labels</p>
-          )}
+          <LabelPicker
+            selectedLabels={card.labels || []}
+            onChange={handleSaveLabels}
+          />
         </div>
 
         <div className="card-modal-section">

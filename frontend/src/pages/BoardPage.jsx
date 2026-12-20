@@ -109,6 +109,17 @@ function BoardView({ boardId }) {
   setSelectedCardId(null);
 }
 
+function handleUpdateCard(updatedCard) {
+  setLists((previousLists) =>
+    previousLists.map((list) => ({
+      ...list,
+      cards: (list.cards || []).map((card) =>
+        card._id === updatedCard._id ? updatedCard : card,
+      ),
+    })),
+  );
+}
+
   return (
     <div className="board-page">
       <Navbar />
@@ -142,6 +153,7 @@ function BoardView({ boardId }) {
               cardId={selectedCardId}
               onClose={() => setSelectedCardId(null)}
               onDelete={handleDeleteCard}
+              onUpdate={handleUpdateCard}
             />
           )}
         </>
