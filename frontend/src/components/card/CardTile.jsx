@@ -2,7 +2,13 @@
 import getInitials from "../../utils/getInitials";
 import "./CardTile.css";
 
-function CardTile({ card, members = [], onClick }) {
+function CardTile({
+  card,
+  members = [],
+  onClick,
+  dragProps,
+  isOverlay = false,
+}) {
   const assignedMembers = members.filter((member) =>
     card.assignedUserIds.some(
       (userId) => String(userId) === String(member._id),
@@ -16,7 +22,7 @@ function CardTile({ card, members = [], onClick }) {
 
   return (
     <article
-      className="card-tile"
+      className={`card-tile${isOverlay ? " card-tile-overlay" : ""}`}
       onClick={onClick}
       role="button"
       tabIndex={0}
@@ -26,6 +32,7 @@ function CardTile({ card, members = [], onClick }) {
           onClick?.();
         }
       }}
+      {...dragProps}
     >
       {card.labels?.length > 0 && (
         <div className="card-labels">

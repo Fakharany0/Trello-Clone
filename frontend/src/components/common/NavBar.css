@@ -105,6 +105,10 @@
   position: relative;
 }
 
+.navbar-invitations {
+  position: relative;
+}
+
 .navbar-avatar {
   width: 32px;
   height: 32px;
@@ -197,4 +201,47 @@
 .navbar-menu-support span {
   color: var(--color-text-subtle);
   font-size: var(--font-size-small);
+}
+
+.navbar-invitations-menu {
+  width: min(360px, calc(100vw - var(--space-6)));
+}
+
+.navbar-invitations-empty {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-small);
+}
+
+.navbar-invitations-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navbar-invitations-list li {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius);
+  background: #f1f2f4;
+}
+
+.navbar-invitations-list li > span:first-child {
+  display: grid;
+  gap: 2px;
+}
+
+.navbar-invitations-list small {
+  color: var(--color-text-subtle);
+}
+
+.navbar-invitations-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.navbar-invitations-actions button {
+  flex: 1;
 }

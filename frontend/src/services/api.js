@@ -63,6 +63,19 @@ export function getBoards({ sort = "newest", filter = "all", page = 1 } = {}) {
   return request(`/boards?${query}`);
 }
 
+export function updateBoard(boardId, title) {
+  return request(`/boards/${boardId}`, {
+    method: "PUT",
+    body: { title },
+  });
+}
+
+export function deleteBoard(boardId) {
+  return request(`/boards/${boardId}`, {
+    method: "DELETE",
+  });
+}
+
 export function createList(boardId, title) {
   return request(`/boards/${boardId}/lists`, {
     method: "POST",
@@ -80,6 +93,13 @@ export function renameList(listId, title) {
 export function deleteList(listId) {
   return request(`/lists/${listId}`, {
     method: "DELETE",
+  });
+}
+
+export function reorderLists(boardId, listIds) {
+  return request(`/boards/${boardId}/lists/reorder`, {
+    method: "PATCH",
+    body: { listIds },
   });
 }
 
@@ -107,9 +127,23 @@ export function deleteCard(boardId, cardId) {
   });
 }
 
+export function moveCard(boardId, cardId, listId, position) {
+  return request(`/boards/${boardId}/cards/${cardId}/move`, {
+    method: "PATCH",
+    body: { listId, position },
+  });
+}
+
 export function getBoardInvitations(boardId, { page = 1, limit = 10 } = {}) {
   const query = new URLSearchParams({ page: String(page), limit: String(limit) });
   return request(`/boards/${boardId}/invitations?${query}`);
+}
+
+export function createBoardInvitation(boardId, email) {
+  return request(`/boards/${boardId}/invitations`, {
+    method: "POST",
+    body: { email },
+  });
 }
 
 export function cancelBoardInvitation(boardId, invitationId) {

@@ -16,6 +16,7 @@ function BoardsPage() {
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("all");
   const [sort, setSort] = useState("newest");
+  const [invitationRefresh, setInvitationRefresh] = useState(0);
 
   useEffect(() => {
     let ignore = false;
@@ -42,7 +43,7 @@ function BoardsPage() {
     return () => {
       ignore = true;
     };
-  }, [sort, filter]);
+  }, [sort, filter, invitationRefresh]);
 
   function handleSortChange(event) {
     setIsLoading(true);
@@ -80,7 +81,12 @@ function BoardsPage() {
 
   return (
     <>
-      <Navbar onBoardCreated={handleBoardCreated} />
+      <Navbar
+        onBoardCreated={handleBoardCreated}
+        onInvitationAccepted={() =>
+          setInvitationRefresh((current) => current + 1)
+        }
+      />
       <main className="boards-page">
         <FormMessage>{error}</FormMessage>
 

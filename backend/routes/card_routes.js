@@ -10,6 +10,8 @@ const { isBoardMember } = require("../middleware/access_middleware");
 const validateCreateCard = require("../validators/validate_create_card");
 const create_card_controller = require("../controllers/create_card_controller");
 const delete_card_controller = require("../controllers/delete_card_controller");
+const move_card_controller = require("../controllers/move_card_controller");
+const validateMoveCard = require("../validators/validate_move_card");
 
 const validateComment = require("../validators/validate_comment");
 const getCard = require("../middleware/card_middleware");
@@ -41,6 +43,16 @@ card_router.delete(
   auth_middleware,
   isBoardMember,
   delete_card_controller
+);
+
+// Move a card within a list or between lists
+card_router.patch(
+  "/:boardId/cards/:cardId/move",
+  auth_middleware,
+  isBoardMember,
+  getCard,
+  validateMoveCard,
+  move_card_controller
 );
 
 // Get card details

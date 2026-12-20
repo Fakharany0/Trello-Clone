@@ -43,9 +43,54 @@ const deleteList = async (listId) => {
   });
 };
 
+const reorderLists = async (boardId, listIds) => {
+  const boardLists = await List.find({ boardId })
+    .select("_id position")
+    .sort({ position: 1 })
+    .lean();
+  const listById = new Map(
+    boardLists.map((list) => [String(list._id), list]),
+  );
+
+  if (listIds.some((listId) => !listById.has(String(listId)))) {
+    return null;
+  }
+
+  const maxPosition = boardLists.reduce(
+    (max, list) => Math.max(max, list.position),
+    -1,
+  );
+  const submittedIds = new Set(listIds.map(String));
+  const orderedLists = [
+    ...listIds.map((listId) => listById.get(String(listId))),
+    ...boardLists.filter((list) => !submittedIds.has(String(list._id))),
+  ];
+
+  const temporaryUpdates = orderedLists.map((list, index) => ({
+    updateOne: {
+      filter: { _id: list._id, boardId },
+      update: { $set: { position: maxPosition + index + 1 } },
+    },
+  }));
+
+  await List.bulkWrite(temporaryUpdates);
+
+  const finalUpdates = orderedLists.map((list, position) => ({
+    updateOne: {
+      filter: { _id: list._id, boardId },
+      update: { $set: { position } },
+    },
+  }));
+
+  await List.bulkWrite(finalUpdates);
+
+  return List.find({ boardId }).sort({ position: 1 }).lean();
+};
+
 module.exports = {
   getBoardLists,
   createList,
   renameList,
   deleteList,
+  reorderLists,
 };
