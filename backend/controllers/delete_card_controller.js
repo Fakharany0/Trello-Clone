@@ -1,5 +1,6 @@
 const Card = require("../models/Card");
 const Comment = require("../models/Comment");
+const { emitBoardChange } = require("../socket");
 
 const delete_card_controller = async (req, res, next) => {
   try {
@@ -20,7 +21,8 @@ const delete_card_controller = async (req, res, next) => {
 
     // Delete the card
     await Card.findByIdAndDelete(card._id);
-
+    
+    emitBoardChange(req, "card:deleted");
     return res.status(200).json({ msg: "Card deleted successfully" });
   } catch (err) {
     next(err);

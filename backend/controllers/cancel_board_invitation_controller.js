@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const Invitation = require("../models/Invitation");
+const { emitBoardChange } = require("../socket");
 
 const cancelBoardInvitationController = async (req, res, next) => {
   try {
@@ -36,6 +37,7 @@ const cancelBoardInvitationController = async (req, res, next) => {
       return next(error);
     }
 
+    emitBoardChange(req, "invitations:changed");
     return res.status(200).json({ invitation });
   } catch (err) {
     return next(err);

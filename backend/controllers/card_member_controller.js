@@ -1,4 +1,5 @@
 const Card = require("../models/Card");
+const { emitBoardChange } = require("../socket");
 
 const card_member_controller = async (req, res, next) => {
   try {
@@ -40,6 +41,7 @@ const card_member_controller = async (req, res, next) => {
       return res.status(404).json({ msg: "Card not found" });
     }
 
+    emitBoardChange(req, "card:members");
     return res.status(200).json({
       card: {
         ...card.toObject({ depopulate: true }),

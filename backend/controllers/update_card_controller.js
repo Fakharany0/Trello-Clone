@@ -1,3 +1,5 @@
+const { emitBoardChange } = require("../socket");
+
 const update_card_controller = async (req, res, next) => {
   try {
     const { title, description, labels, dueDate, isCompleted } = req.body;
@@ -23,7 +25,8 @@ const update_card_controller = async (req, res, next) => {
     }
 
     await req.card.save();
-
+    
+    emitBoardChange(req, "card:updated");
     return res.status(200).json({ card: req.card });
   } catch (err) {
     next(err);

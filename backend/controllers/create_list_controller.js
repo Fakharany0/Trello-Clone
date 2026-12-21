@@ -1,4 +1,5 @@
 const { createList } = require("../services/list_service");
+const { emitBoardChange } = require("../socket");
 
 const create_list_controller = async (req, res, next) => {
     try {
@@ -6,7 +7,8 @@ const create_list_controller = async (req, res, next) => {
         const { title } = req.body;
 
         const list = await createList(boardId, title);
-
+        emitBoardChange(req, "list:created");
+        
         return res.status(201).json({
             list
         });

@@ -16,7 +16,7 @@ function memberName(member) {
   return member.fullName || member.username || member.email;
 }
 
-function SharePopup({ board, isOwner, onClose, onMembersChanged }) {
+function SharePopup({ board, isOwner, inviteVersion, onClose, onMembersChanged }) {
   const [email, setEmail] = useState("");
   const [invitations, setInvitations] = useState([]);
   const [error, setError] = useState("");
@@ -39,12 +39,15 @@ function SharePopup({ board, isOwner, onClose, onMembersChanged }) {
     }
 
     loadInvitations();
-    inputRef.current?.focus();
 
     return () => {
       ignore = true;
     };
-  }, [board._id]);
+  }, [board._id, inviteVersion]);
+
+  useEffect(() => {
+  inputRef.current?.focus();
+}, []);
 
   useEffect(() => {
     function handleKeyDown(event) {

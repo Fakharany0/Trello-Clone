@@ -1,3 +1,5 @@
+const { emitBoardChange } = require("../socket");
+
 const {
   addComment,
   getComments,
@@ -13,6 +15,7 @@ const add_comment_controller = async (req, res, next) => {
 
     const comment = await addComment(cardId, authorId, content);
 
+    emitBoardChange(req, "comment:created");
     return res.status(201).json({ comment });
   } catch (err) {
     next(err);
@@ -44,6 +47,7 @@ const update_comment_controller = async (req, res, next) => {
       content
     );
 
+    emitBoardChange(req, "comment:updated");
     return res.status(200).json({ comment });
   } catch (err) {
     next(err);
@@ -61,6 +65,7 @@ const delete_comment_controller = async (req, res, next) => {
       req.board.ownerId
     );
 
+    emitBoardChange(req, "comment:deleted");
     return res.status(200).json({ msg: "Comment deleted successfully" });
   } catch (err) {
     next(err);

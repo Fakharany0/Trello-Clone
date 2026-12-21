@@ -40,7 +40,13 @@ async function request(path, { method = "GET", body } = {}) {
       clearToken();
       window.dispatchEvent(new Event("auth:logout"));
     }
-    throw new Error(data?.msg || "Something went wrong. Please try again.");
+    const error = new Error(
+      data?.msg || "Something went wrong. Please try again."
+    );
+
+    error.status = response.status;
+
+    throw error;
   }
 
   return data;

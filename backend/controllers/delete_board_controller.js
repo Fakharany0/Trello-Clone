@@ -2,6 +2,7 @@ const List = require('../models/List');
 const Card = require('../models/Card');
 const Comment = require('../models/Comment');
 const Invitation = require('../models/Invitation');
+const { emitBoardChange } = require("../socket");
 
 const delete_board_controller = async (req, res, next) => {
   try {
@@ -16,6 +17,7 @@ const delete_board_controller = async (req, res, next) => {
       await req.board.deleteOne({ session });
     });
 
+    emitBoardChange(req, "board:deleted")
     return res.status(200).json({ msg: 'Board deleted successfully' });
   } catch (err) {
     next(err);

@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const Board = require("../models/Board");
 const Card = require("../models/Card");
+const { emitBoardChange } = require("../socket");
 
 const removeBoardMemberController = async (req, res, next) => {
   try {
@@ -27,10 +28,15 @@ const removeBoardMemberController = async (req, res, next) => {
       return next(error);
     }
 
-    const cards = await Card.updateMany(
-      { boardId: req.board._id },
-      { $pull: { assignedUserIds: userId } }
-    );
+    let cards;
+    try {
+      cards = await Card.updateMany(
+        { boardId: req.board._id },
+        { $pull: { assignedUserIds: userId } }
+      );
+    } finally {
+      emitBoardChange(req, "member:removed");
+    }
 
     return res.status(200).json({
       removedUserId: userId,

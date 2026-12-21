@@ -10,41 +10,56 @@ function CardModal({
   boardId,
   listId,
   cardId,
+  cardVersion,
+  commentVersion,
   members = [],
   onClose,
   onDelete,
   onUpdate,
-}) {  
+}) { 
   const [card, setCard] = useState(null);
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [dueDate, setDueDate] = useState("");
+  const [titleDraft, setTitle] = useState(null);
+  const [descriptionDraft, setDescription] = useState(null);
+  const [dateDraft, setDueDate] = useState(null);
+
+  const title = titleDraft ?? card?.title ?? "";
+  const description = descriptionDraft ?? card?.description ?? "";
+  const dueDate = dateDraft ?? card?.dueDate?.slice(0, 10) ?? "";
+
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [memberError, setMemberError] = useState("");
 
   useEffect(() => {
+    let ignore = false;
+
     async function loadCard() {
       try {
         const data = await getCardDetails(boardId, cardId);
-        setCard(data.card);
-        setTitle(data.card.title);
-        setDescription(data.card.description || "");
-        setDueDate(
-          data.card.dueDate
-            ? new Date(data.card.dueDate).toISOString().split("T")[0]
-            : "",
-        );
+
+        if (!ignore) {
+          setCard(data.card);
+          setError("");
+        }
       } catch (err) {
-        setError(err.message);
+        if (!ignore) {
+          setError(err.message);
+        }
       } finally {
-        setIsLoading(false);
+        if (!ignore) {
+          setIsLoading(false);
+        }
       }
     }
 
     loadCard();
-  }, [boardId, cardId]);
+
+    return () => {
+      ignore = true;
+    };
+
+  }, [boardId, cardId, cardVersion]);
 
   async function handleToggleMember(userId, assigned) {
     if (isSaving) return;
@@ -80,6 +95,9 @@ function CardModal({
     });
 
     setCard(data.card);
+    setDescription((draft) =>
+      draft === description ? null : draft
+    );
     onUpdate(data.card);
   } catch (err) {
     setError(err.message);
@@ -98,7 +116,7 @@ async function handleSaveTitle() {
 
     setCard(data.card);
     onUpdate(data.card);
-    setTitle(data.card.title);
+    setTitle((draft) => draft === title ? null : draft);
   } catch (err) {
     setError(err.message);
   } finally {
@@ -115,6 +133,9 @@ async function handleSaveDueDate() {
     });
 
     setCard(data.card);
+    setDueDate((draft) =>
+      draft === dueDate ? null : draft
+    );
     onUpdate(data.card);
   } catch (err) {
     setError(err.message);
@@ -296,7 +317,7 @@ async function handleDeleteCard() {
         </div>
 
         <div className="card-modal-section">
-        <CommentSection listId={listId} cardId={cardId} />
+        <CommentSection listId={listId} cardId={cardId} commentVersion={commentVersion}/>
       </div>
 
         <div className="card-modal-section">

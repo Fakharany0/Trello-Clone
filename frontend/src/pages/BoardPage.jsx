@@ -39,6 +39,7 @@ import {
   moveCard,
   reorderLists,
 } from "../services/api";
+import { watchBoard } from "../services/socket";
 import "./BoardPage.css";
 
 function BoardPage() {
@@ -56,6 +57,16 @@ function BoardView({ boardId }) {
   const [activeList, setActiveList] = useState(null);
   const [dragSnapshot, setDragSnapshot] = useState(null);
   const listOrderRef = useRef([]);
+
+  const [boardVersion, setBoardVersion] = useState(0);
+  const [cardVersion, setCardVersion] = useState(0);
+  const [commentVersion, setCommentVersion] = useState(0);
+  const [inviteVersion, setInviteVersion] = useState(0);
+
+  const [liveStatus, setLiveStatus] = useState("");
+  const [syncError, setSyncError] = useState("");
+
+  const isDragging = dragSnapshot !== null;
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
@@ -75,7 +86,80 @@ function BoardView({ boardId }) {
   );
 
   useEffect(() => {
+
+    function goToBoards() {
+      navigate("/boards", { replace: true });
+    }
+
+    function handleBoardChange(event) {
+
+      // Everyone leaves when the board is deleted
+      if (event.type === "board:deleted") {
+        goToBoards();
+        return;
+      }
+
+      // Only redirect the removed member
+      if (
+        event.type === "member:removed" &&
+        String(event.userId) === String(user.id)
+      ) {
+        goToBoards();
+        return;
+      }
+
+      // Refresh the invitations popup
+      if (
+        event.type === "invitations:changed" ||
+        event.type === "member:added" ||
+        event.type === "sync"
+      ) {
+        setInviteVersion((previous) => previous + 1);
+      }
+
+      if (event.type === "invitations:changed") {
+        return;
+      }
+
+      // Refresh board details, lists and cards
+      setBoardVersion((previous) => previous + 1);
+
+      // Refresh the open card popup
+      if (
+        event.type === "card:updated" ||
+        event.type === "card:members" ||
+        event.type === "member:removed" ||
+        event.type === "sync"
+      ) {
+        setCardVersion((previous) => previous + 1);
+      }
+
+      // Refresh comments inside the popup
+      if (
+        event.type.startsWith("comment:") ||
+        event.type === "sync"
+      ) {
+        setCommentVersion((previous) => previous + 1);
+      }
+    }
+
+    const stopWatching = watchBoard(
+      boardId,
+      handleBoardChange,
+      goToBoards,
+      setLiveStatus
+    );
+
+    return stopWatching;
+
+  }, [boardId, navigate, user.id]);
+
+  useEffect(() => {
     let ignore = false;
+    let retry;
+
+    // Avoid interrupting drag and drop
+    if (isDragging) return;
 
     async function loadBoard() {
       try {
@@ -84,14 +168,51 @@ function BoardView({ boardId }) {
           getBoardContent(boardId),
         ]);
 
-        if (!ignore) {
-          setBoard(boardData.board);
-          setLists(contentData.lists);
+        if (ignore) return;
+
+        if (!boardData.board) {
+          navigate("/boards", { replace: true });
+          return;
         }
+
+        setBoard(boardData.board);
+        setLists(contentData.lists);
+        setSyncError("");
+
+        // Check whether the opened card still exists
+        setSelectedCard((current) => {
+          if (!current) return null;
+
+          const list = contentData.lists.find((list) =>
+            list.cards?.some(
+              (card) => card._id === current.cardId
+            )
+          );
+
+          // Close the popup if the card was deleted
+          if (!list) return null;
+
+          // Update the list ID if the card was moved
+          return {
+            ...current,
+            listId: list._id,
+          };
+        });
+
       } catch (err) {
-        if (!ignore) {
-          setError(err.message);
+        if (ignore) return;
+
+        if (err.status === 403 || err.status === 404) {
+          navigate("/boards", { replace: true });
+          return;
         }
+
+        setSyncError(err.message);
+
+        if (err.status !== 401) {
+          retry = setTimeout(loadBoard, 3000);
+        }
+
       } finally {
         if (!ignore) {
           setIsLoading(false);
@@ -103,8 +224,10 @@ function BoardView({ boardId }) {
 
     return () => {
       ignore = true;
+      clearTimeout(retry);
     };
-  }, [boardId]);
+
+  }, [boardId, boardVersion, isDragging, navigate]);
 
   async function handleRenameBoard(title) {
     try {
@@ -135,7 +258,16 @@ function BoardView({ boardId }) {
 
   async function handleAddList(title) {
     const data = await createList(boardId, title);
-    setLists((previousLists) => [...previousLists, data.list]);
+
+    setLists((previousLists) => {
+      const exists = previousLists.some(
+        (list) => list._id === data.list._id
+      );
+
+      if (exists) return previousLists;
+
+      return [...previousLists, data.list];
+    });
   }
 
   async function handleRenameList(listId, title) {
@@ -161,13 +293,24 @@ function BoardView({ boardId }) {
   async function handleAddCard(listId, title) {
     const data = await createCard(listId, title);
 
-    setLists((previousLists) =>
-      previousLists.map((list) =>
+    setLists((previousLists) => {
+      const exists = previousLists.some((list) =>
+        list.cards?.some(
+          (card) => card._id === data.card._id
+        )
+      );
+
+      if (exists) return previousLists;
+
+      return previousLists.map((list) =>
         list._id === listId
-          ? { ...list, cards: [...(list.cards || []), data.card] }
-          : list,
-      ),
-    );
+          ? {
+              ...list,
+              cards: [...(list.cards || []), data.card],
+            }
+          : list
+      );
+    });
   }
 
   function handleDeleteCard(cardId) {
@@ -473,11 +616,16 @@ function BoardView({ boardId }) {
 
       {isLoading && <Loading />}
 
-      <FormMessage>{error}</FormMessage>
+      <FormMessage>{error || syncError || liveStatus}</FormMessage>
 
       {board && (
         <>
-          <BoardHeader board={board} />
+          <BoardHeader 
+            board={board}
+            onRename={handleRenameBoard}
+            onDelete={handleDeleteBoard}
+            onShare={() => setIsShareOpen(true)}
+          />
 
           <DndContext
             sensors={sensors}
@@ -532,6 +680,7 @@ function BoardView({ boardId }) {
             <SharePopup
               board={board}
               isOwner={isOwner}
+              inviteVersion={inviteVersion}
               onClose={() => setIsShareOpen(false)}
               onMembersChanged={handleMembersChanged}
             />
@@ -539,9 +688,12 @@ function BoardView({ boardId }) {
 
           {selectedCard && (
             <CardModal
+              key={selectedCard.cardId}
               boardId={boardId}
               listId={selectedCard.listId}
               cardId={selectedCard.cardId}
+              cardVersion={cardVersion}
+              commentVersion={commentVersion}
               members={board.memberIds}
               onClose={() => setSelectedCard(null)}
               onDelete={handleDeleteCard}

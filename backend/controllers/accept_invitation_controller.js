@@ -1,5 +1,6 @@
 const Board = require("../models/Board");
 const Invitation = require("../models/Invitation");
+const { emitBoardChange } = require("../socket");
 
 const acceptInvitationController = async (req, res, next) => {
   try {
@@ -48,6 +49,7 @@ const acceptInvitationController = async (req, res, next) => {
       throw err;
     }
 
+    emitBoardChange(req, "member:added");
     return res.status(200).json({ invitation });
   } catch (err) {
     return next(err);

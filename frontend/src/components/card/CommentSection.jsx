@@ -1,7 +1,6 @@
 
 import { useEffect, useState } from "react";
 import {
-  getMe,
   getComments,
   addComment,
   updateComment,
@@ -9,12 +8,13 @@ import {
   summarizeComments,
 } from "../../services/api";
 import AiSummary from "./AiSummary";
+import { useAuth } from "../../context/useAuth";
 
-function CommentSection({ listId, cardId }) {
+function CommentSection({ listId, cardId, commentVersion }) {
   const [content, setContent] = useState("");
   const [comments, setComments] = useState([]);
-  const [currentUser, setCurrentUser] = useState(null);
-
+  const { user: currentUser } = useAuth();
+  const [localVersion, setLocalVersion] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
@@ -24,46 +24,59 @@ function CommentSection({ listId, cardId }) {
   const [summary, setSummary] = useState("");
   const [isSummarizing, setIsSummarizing] = useState(false);
 
-  async function loadComments(page = 1, append = false) {
-    try {
-      setError("");
-
-      const data = await getComments(listId, cardId, page);
-
-      setComments((previousComments) =>
-        append
-          ? [...previousComments, ...data.comments]
-          : data.comments
-      );
-
-      setCurrentPage(data.currentPage);
-      setTotalPages(data.totalPages);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setIsLoading(false);
-    }
-  }
-
   useEffect(() => {
-    async function initializeComments() {
-      setIsLoading(true);
-      setComments([]);
-      setCurrentPage(1);
-      setTotalPages(1);
+    let ignore = false;
 
+    async function loadComments() {
       try {
-        const userData = await getMe();
-        setCurrentUser(userData.user || userData);
-      } catch (err) {
-        console.error("Failed to load current user:", err);
-      }
+        // Reload all currently visible pages
+        const pages = await Promise.all(
+          Array.from(
+            { length: currentPage },
+            (_, index) =>
+              getComments(listId, cardId, index + 1)
+          )
+        );
 
-      await loadComments(1);
+        if (ignore) return;
+
+        const uniqueComments = new Map();
+
+        for (const page of pages) {
+          for (const comment of page.comments) {
+            uniqueComments.set(comment._id, comment);
+          }
+        }
+
+        setComments([...uniqueComments.values()]);
+        setTotalPages(pages[0].totalPages);
+        setError("");
+        setSummary("");
+
+      } catch (err) {
+        if (!ignore) {
+          setError(err.message);
+        }
+      } finally {
+        if (!ignore) {
+          setIsLoading(false);
+        }
+      }
     }
 
-    initializeComments();
-  }, [listId, cardId]);
+    loadComments();
+
+    return () => {
+      ignore = true;
+    };
+
+  }, [
+    listId,
+    cardId,
+    currentPage,
+    commentVersion,
+    localVersion,
+  ]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -77,7 +90,7 @@ function CommentSection({ listId, cardId }) {
       await addComment(listId, cardId, content.trim());
 
       setContent("");
-      await loadComments(1);
+      setLocalVersion((previous) => previous + 1);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -102,18 +115,14 @@ function CommentSection({ listId, cardId }) {
     try {
       setError("");
 
-      const data = await updateComment(
+      await updateComment(
         listId,
         cardId,
         commentId,
         newContent.trim()
       );
 
-      setComments((previousComments) =>
-        previousComments.map((item) =>
-          item._id === commentId ? data.comment : item
-        )
-      );
+      setLocalVersion((previous) => previous + 1);
     } catch (err) {
       setError(err.message);
     }
@@ -131,11 +140,7 @@ function CommentSection({ listId, cardId }) {
 
       await deleteComment(listId, cardId, commentId);
 
-      setComments((previousComments) =>
-        previousComments.filter(
-          (item) => item._id !== commentId
-        )
-      );
+      setLocalVersion((previous) => previous + 1);
     } catch (err) {
       setError(err.message);
     }
@@ -144,7 +149,7 @@ function CommentSection({ listId, cardId }) {
   async function handleLoadMore() {
     if (currentPage >= totalPages) return;
 
-    await loadComments(currentPage + 1, true);
+    setCurrentPage((previous) => previous + 1);
   }
 
   async function handleSummarize() {

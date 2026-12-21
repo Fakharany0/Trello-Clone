@@ -1,5 +1,6 @@
 const Invitation = require("../models/Invitation");
 const User = require("../models/User");
+const { emitBoardChange } = require("../socket");
 
 const createInvitationController = async (req, res, next) => {
   try {
@@ -40,7 +41,8 @@ const createInvitationController = async (req, res, next) => {
       invitedUserId: invitedUser._id,
       invitedBy: req.user._id,
     });
-
+    
+    emitBoardChange(req, "invitations:changed");
     return res.status(201).json({ invitation });
   } catch (err) {
     if (err.code === 11000) {

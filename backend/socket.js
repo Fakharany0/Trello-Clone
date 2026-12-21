@@ -6,8 +6,7 @@ const Board = require('./models/Board');
 
 // Validate the board ID and create its room name
 function boardRoom(boardId) {
-  if (typeof boardId !== 'string' ||
-      !mongoose.isObjectIdOrHexString(boardId)) {
+  if (!mongoose.isObjectIdOrHexString(boardId)) {
     return null;
   }
 
@@ -20,13 +19,13 @@ function initSocket(server) {
   const io = new Server(server, {
     cors: {
       origin: process.env.CLIENT_URL || [
-        'http://localhost:5173',
+        'http://localhost:5173',    // React frontend
         'http://127.0.0.1:5173'
       ],
     },
   });
 
-  // Check the token before allowing the connection
+  // registers a Socket.io middleware to Check the token before allowing the connection
   io.use(async (socket, next) => {
     const token = socket.handshake.auth?.token;
 
@@ -38,7 +37,7 @@ function initSocket(server) {
 
     try {
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      userId = decoded.id;
+      userId = decoded.id;  // get the user id which is set in login_controller
     } catch {
       return next(new Error('Invalid or expired token'));
     }
@@ -64,6 +63,7 @@ function initSocket(server) {
 
     // Track unfinished join requests
     const pending = new Map();
+    socket.data.pending = pending;
 
     // Join a board room
     socket.on('joinBoard', async (boardId, ack) => {
@@ -78,7 +78,7 @@ function initSocket(server) {
         });
       }
 
-      const request = Symbol();
+      const request = Symbol();   // unique value 
       pending.set(room, request);
 
       try {
@@ -89,6 +89,9 @@ function initSocket(server) {
         });
 
         // Cancel if the user already left
+        // !socket.connected checks whether the socket disconnected while DB was processing
+        // pending.get(room) !== request checks whether the current request is still the latest valid request
+        // from the same socket
         if (!socket.connected || pending.get(room) !== request) {
           return reply({
             ok: false,
@@ -139,7 +142,7 @@ function initSocket(server) {
         });
       }
 
-      pending.delete(room);
+      pending.delete(room); // if the user leave the room before the DB response
       socket.leave(room);
 
       reply({
@@ -152,4 +155,61 @@ function initSocket(server) {
   return io;
 }
 
+// Send an event to everyone connected to this board
+function emitBoardChange(req, type) {
+  const io = req.app.get("io");
+
+  const boardId = String(
+    req.board?._id ?? req.invitation.boardId
+  );
+
+  const room = boardRoom(boardId);
+
+  const event = {
+    boardId,
+    type,
+  };
+
+  // Include the card ID when available
+  if (req.card) {
+    event.cardId = String(req.card._id);
+  }
+
+  // Identify the removed member
+  if (type === "member:removed") {
+    event.userId = String(req.params.userId).toLowerCase();
+  }
+
+  io.to(room).emit("board:changed", event);
+
+  // Other changes don't require anyone to leave
+  if (
+    type !== "member:removed" &&
+    type !== "board:deleted"
+  ) {
+    return;
+  }
+
+  // Remove the affected sockets from the room
+  for (const socket of io.sockets.sockets.values()) {
+    if (
+      type === "member:removed" &&
+      socket.data.userId !== event.userId
+    ) {
+      continue;
+    }
+
+    // Cancel any unfinished join request
+    if (
+      socket.data.pending.delete(room) &&
+      !socket.rooms.has(room)
+    ) {
+      socket.emit("board:changed", event);
+    }
+
+    socket.leave(room);
+  }
+}
+
 module.exports = initSocket;
+module.exports.emitBoardChange = emitBoardChange;

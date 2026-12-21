@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const { moveCard } = require("../services/card_service");
+const { emitBoardChange } = require("../socket");
 
 const move_card_controller = async (req, res, next) => {
   try {
@@ -16,6 +17,7 @@ const move_card_controller = async (req, res, next) => {
       return res.status(404).json({ msg: "List not found" });
     }
 
+    emitBoardChange(req, "card:moved");
     return res.status(200).json({ card });
   } catch (err) {
     next(err);

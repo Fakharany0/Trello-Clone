@@ -1,3 +1,5 @@
+const { emitBoardChange } = require("../socket");
+
 const update_board_controller = async (req, res, next) => {
   try {
     const title = typeof req.body?.title === "string" ? req.body.title.trim() : "";
@@ -11,6 +13,7 @@ const update_board_controller = async (req, res, next) => {
     req.board.title = title;
     await req.board.save();
 
+    emitBoardChange(req, "board:updated");
     return res.status(200).json({ board: req.board });
   } catch (err) {
     next(err);
