@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import getInitials from "../../utils/getInitials";
-import { Link } from "react-router";
+import { Link , useNavigate, useSearchParams } from "react-router";
 import { FiBell, FiPlus, FiSearch, FiVolume2 } from "react-icons/fi";
 import { TbGridDots } from "react-icons/tb";
 import { SiTrello } from "react-icons/si";
@@ -33,6 +33,22 @@ function Navbar({ onBoardCreated, onInvitationAccepted }) {
   const supportRef = useRef(null);
   const accountRef = useRef(null);
   const name = user.fullName;
+
+
+  // Navigation and search
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const search = searchParams.get("search") || "";
+
+  function handleSearch(e) {
+    const value = e.target.value;
+    navigate(value.trim() ? `/boards?search=${encodeURIComponent(value)}` : "/boards", {
+      replace: true,
+    });
+  }
+
+
+
 
   const closePopup = useCallback(() => setActivePopup(null), []);
   const isCreateOpen = activePopup === "create-menu" || activePopup === "create-board";
@@ -124,7 +140,7 @@ function Navbar({ onBoardCreated, onInvitationAccepted }) {
       <div className="navbar-center">
         <label className="navbar-search">
           <FiSearch aria-hidden="true" />
-          <input type="search" placeholder="Search" aria-label="Search" />
+          <input type="search" placeholder="Search" aria-label="Search" value={search} onChange={handleSearch} />
         </label>
 
         <div className="navbar-create-wrapper" ref={createRef}>

@@ -6,6 +6,7 @@ import FormMessage from "../components/common/FormMessage";
 import { getBoards } from "../services/api";
 import "./BoardsPage.css";
 import Loading from "../components/common/Loading";
+import { useSearchParams } from "react-router";
 
 function BoardsPage() {
   const [boards, setBoards] = useState([]);
@@ -17,13 +18,15 @@ function BoardsPage() {
   const [filter, setFilter] = useState("all");
   const [sort, setSort] = useState("newest");
   const [invitationRefresh, setInvitationRefresh] = useState(0);
+  const [searchParams] = useSearchParams();
+  const search = (searchParams.get("search") || "").trim(); 
 
   useEffect(() => {
     let ignore = false;
 
     async function loadBoards() {
       try {
-        const data = await getBoards({ sort, filter, page: 1 });
+        const data = await getBoards({ sort, filter, page: 1 , search });
 
         if (!ignore) {
           setBoards(data.boards);
@@ -43,7 +46,7 @@ function BoardsPage() {
     return () => {
       ignore = true;
     };
-  }, [sort, filter, invitationRefresh]);
+  }, [sort, filter, search, invitationRefresh]);
 
   function handleSortChange(event) {
     setIsLoading(true);
@@ -59,7 +62,7 @@ function BoardsPage() {
     setIsLoadingMore(true);
 
     try {
-      const data = await getBoards({ sort, filter, page: page + 1 });
+      const data = await getBoards({ sort, filter, page: page + 1 , search});
 
       setBoards((previousBoards) => [...previousBoards, ...data.boards]);
       setPage(data.page);
@@ -119,7 +122,7 @@ function BoardsPage() {
             {boards.map((board) => (
               <BoardCard key={board._id} board={board} />
             ))}
-            <CreateBoardTile onCreated={handleBoardCreated} />
+            {!search && <CreateBoardTile onCreated={handleBoardCreated} />}
           </div>
         )}
 

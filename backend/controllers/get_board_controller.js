@@ -12,4 +12,5 @@ const get_board_controller = async (req, res, next) => {
   }
 };
 
+
 module.exports = get_board_controller;

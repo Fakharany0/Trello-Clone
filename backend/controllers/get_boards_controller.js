@@ -15,6 +15,13 @@ const get_boards_controller = async (req, res, next) => {
     const query = { memberIds: userId };
     if (req.query.filter === 'owned') query.ownerId = userId;
     if (req.query.filter === 'shared') query.ownerId = { $ne: userId };
+    // Add search functionality
+    const search = (req.query.search || '').trim();
+    if (search) {
+      const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      query.title = { $regex: escaped, $options: 'i' };
+    }
+
 
     const sort = SORTS.get(req.query.sort) || SORTS.get('newest');
     const page = Math.max(parseInt(req.query.page) || 1, 1);
@@ -36,7 +43,7 @@ const get_boards_controller = async (req, res, next) => {
       total,
       page,
       totalPages: Math.ceil(total / PER_PAGE),
-    });
+    }); 
   } catch (error) {
     next(error);
   }

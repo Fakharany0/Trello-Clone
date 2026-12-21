@@ -83,9 +83,15 @@ export function getBoardContent(boardId, filters = {}) {
   return request(`/boards/${boardId}/content${query ? `?${query}` : ""}`);
 }
 
-export function getBoards({ sort = "newest", filter = "all", page = 1 } = {}) {
-  const query = new URLSearchParams({ sort, filter, page: String(page) });
-  return request(`/boards?${query}`);
+// export function getBoards({ sort = "newest", filter = "all", page = 1 } = {}) {
+//   const query = new URLSearchParams({ sort, filter, page: String(page) });
+//   return request(`/boards?${query}`);
+// }
+
+export function getBoards({ sort = "newest", filter = "all", page = 1, search = "" } = {}) {
+  const params = new URLSearchParams({ sort, filter, page: String(page) });
+  if (search.trim()) params.set("search", search.trim());
+  return request(`/boards?${params}`);
 }
 
 export function updateBoard(boardId, title) {
