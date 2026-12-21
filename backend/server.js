@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
 const http = require('http');
+const path = require('path');
 const initSocket = require('./socket');
 const authRoutes = require('./routes/authRoutes');
 const boardRoutes = require('./routes/BoardRoutes');
@@ -30,9 +31,24 @@ mongoose
   .then(() => console.log('Connected to MongoDB'))
   .catch((err) => console.error('MongoDB connection error:', err.message));
 
-app.get('/', (req, res) => {
-  res.json({ message: 'Hello, World!' });
-});
+// Serve the React frontend when deployed
+if (process.env.NODE_ENV === 'production') {
+  const dist = path.join(__dirname, '../frontend/dist');
+
+  app.use(express.static(dist));
+
+  // Allow refreshing React pages
+  app.get('/{*splat}', (req, res, next) => {
+    if (req.path.startsWith('/api/')) return next();
+
+    res.sendFile(path.join(dist, 'index.html'));
+  });
+
+} else {
+  app.get('/', (req, res) => {
+    res.json({ message: 'Hello, World!' });
+  });
+}
 
 const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => {
