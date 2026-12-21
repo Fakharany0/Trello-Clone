@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import {
@@ -21,6 +20,10 @@ import Navbar from "../components/common/NavBar";
 import Loading from "../components/common/Loading";
 import FormMessage from "../components/common/FormMessage";
 import BoardHeader from "../components/board/BoardHeader";
+import {
+  countActiveFilters,
+  EMPTY_FILTERS,
+} from "../components/board/boardFilterUtils";
 import SharePopup from "../components/board/SharePopup";
 import BoardList from "../components/list/BoardList";
 import AddList from "../components/list/AddList";
@@ -51,6 +54,8 @@ function BoardPage() {
 function BoardView({ boardId }) {
   const [board, setBoard] = useState(null);
   const [lists, setLists] = useState([]);
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [matchCount, setMatchCount] = useState(null);
   const [selectedCard, setSelectedCard] = useState(null);
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [activeCard, setActiveCard] = useState(null);
@@ -86,13 +91,11 @@ function BoardView({ boardId }) {
   );
 
   useEffect(() => {
-
     function goToBoards() {
       navigate("/boards", { replace: true });
     }
 
     function handleBoardChange(event) {
-
       // Everyone leaves when the board is deleted
       if (event.type === "board:deleted") {
         goToBoards();
@@ -147,11 +150,10 @@ function BoardView({ boardId }) {
       boardId,
       handleBoardChange,
       goToBoards,
-      setLiveStatus
+      setLiveStatus,
     );
 
     return stopWatching;
-
   }, [boardId, navigate, user.id]);
 
   useEffect(() => {
@@ -161,73 +163,75 @@ function BoardView({ boardId }) {
     // Avoid interrupting drag and drop
     if (isDragging) return;
 
-    async function loadBoard() {
-      try {
-        const [boardData, contentData] = await Promise.all([
-          getBoard(boardId),
-          getBoardContent(boardId),
-        ]);
+    const timer = setTimeout(async () => {
+      async function loadBoardMeta() {
+        try {
+          const [boardData, contentData] = await Promise.all([
+            getBoard(boardId),
+            getBoardContent(boardId, filters),
+          ]);
 
-        if (ignore) return;
+          if (ignore) return;
 
-        if (!boardData.board) {
-          navigate("/boards", { replace: true });
-          return;
-        }
+          if (!boardData.board) {
+            navigate("/boards", { replace: true });
+            return;
+          }
 
-        setBoard(boardData.board);
-        setLists(contentData.lists);
-        setSyncError("");
-
-        // Check whether the opened card still exists
-        setSelectedCard((current) => {
-          if (!current) return null;
-
-          const list = contentData.lists.find((list) =>
-            list.cards?.some(
-              (card) => card._id === current.cardId
-            )
+          setBoard(boardData.board);
+          setLists(contentData.lists);
+          setMatchCount(
+            countActiveFilters(filters) > 0 ? contentData.matchCount : null,
           );
+          setSyncError("");
+          setError("");
 
-          // Close the popup if the card was deleted
-          if (!list) return null;
+          // Check whether the opened card still exists
+          setSelectedCard((current) => {
+            if (!current) return null;
 
-          // Update the list ID if the card was moved
-          return {
-            ...current,
-            listId: list._id,
-          };
-        });
+            const list = contentData.lists.find((item) =>
+              item.cards?.some((card) => card._id === current.cardId),
+            );
 
-      } catch (err) {
-        if (ignore) return;
+            // Close the popup if the card was deleted
+            if (!list) return null;
 
-        if (err.status === 403 || err.status === 404) {
-          navigate("/boards", { replace: true });
-          return;
-        }
+            // Update the list ID if the card was moved
+            return {
+              ...current,
+              listId: list._id,
+            };
+          });
+        } catch (err) {
+          if (ignore) return;
 
-        setSyncError(err.message);
+          if (err.status === 403 || err.status === 404) {
+            navigate("/boards", { replace: true });
+            return;
+          }
 
-        if (err.status !== 401) {
-          retry = setTimeout(loadBoard, 3000);
-        }
+          setSyncError(err.message);
 
-      } finally {
-        if (!ignore) {
-          setIsLoading(false);
+          if (err.status !== 401) {
+            retry = setTimeout(loadBoardMeta, 3000);
+          }
+        } finally {
+          if (!ignore) {
+            setIsLoading(false);
+          }
         }
       }
-    }
 
-    loadBoard();
+      await loadBoardMeta();
+    }, 250);
 
     return () => {
       ignore = true;
+      clearTimeout(timer);
       clearTimeout(retry);
     };
-
-  }, [boardId, boardVersion, isDragging, navigate]);
+  }, [boardId, boardVersion, filters, isDragging, navigate]);
 
   async function handleRenameBoard(title) {
     try {
@@ -261,7 +265,7 @@ function BoardView({ boardId }) {
 
     setLists((previousLists) => {
       const exists = previousLists.some(
-        (list) => list._id === data.list._id
+        (list) => list._id === data.list._id,
       );
 
       if (exists) return previousLists;
@@ -295,9 +299,7 @@ function BoardView({ boardId }) {
 
     setLists((previousLists) => {
       const exists = previousLists.some((list) =>
-        list.cards?.some(
-          (card) => card._id === data.card._id
-        )
+        list.cards?.some((card) => card._id === data.card._id),
       );
 
       if (exists) return previousLists;
@@ -308,7 +310,7 @@ function BoardView({ boardId }) {
               ...list,
               cards: [...(list.cards || []), data.card],
             }
-          : list
+          : list,
       );
     });
   }
@@ -620,11 +622,15 @@ function BoardView({ boardId }) {
 
       {board && (
         <>
-          <BoardHeader 
+          <BoardHeader
             board={board}
             onRename={handleRenameBoard}
             onDelete={handleDeleteBoard}
             onShare={() => setIsShareOpen(true)}
+            filters={filters}
+            matchCount={matchCount}
+            onFiltersChange={setFilters}
+            onClearFilters={() => setFilters(EMPTY_FILTERS)}
           />
 
           <DndContext

@@ -60,8 +60,27 @@ export function getBoard(boardId) {
   return request(`/boards/${boardId}`);
 }
 
-export function getBoardContent(boardId) {
-  return request(`/boards/${boardId}/content`);
+export function getBoardContent(boardId, filters = {}) {
+  const params = new URLSearchParams();
+
+  if (filters.keyword?.trim()) {
+    params.set("keyword", filters.keyword.trim());
+  }
+  if (filters.members?.length) {
+    params.set("members", filters.members.join(","));
+  }
+  if (filters.labels?.length) {
+    params.set("labels", filters.labels.join(","));
+  }
+  if (filters.due?.length) {
+    params.set("due", filters.due.join(","));
+  }
+  if (filters.status) {
+    params.set("status", filters.status);
+  }
+
+  const query = params.toString();
+  return request(`/boards/${boardId}/content${query ? `?${query}` : ""}`);
 }
 
 export function getBoards({ sort = "newest", filter = "all", page = 1 } = {}) {

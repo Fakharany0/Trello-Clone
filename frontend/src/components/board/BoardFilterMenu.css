@@ -1,0 +1,280 @@
+.bfm-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.bfm-trigger-active {
+  background: #ffffff;
+  color: #172b4d;
+  font-weight: 600;
+}
+
+.bfm-trigger-active:hover {
+  background: #f1f2f4;
+}
+
+.bfm-count-pill {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.bfm-clear-inline {
+  background: rgb(255 255 255 / 20%);
+  font-size: var(--font-size-small);
+}
+
+.bfm-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 50;
+  width: 340px;
+  max-height: 75vh;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  color: #172b4d;
+  border-radius: 8px;
+  box-shadow: 0 8px 16px -4px rgba(9, 30, 66, 0.25),
+    0 0 1px rgba(9, 30, 66, 0.31);
+  overflow: hidden;
+}
+
+.bfm-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 10px 12px;
+  border-bottom: 1px solid #dcdfe4;
+}
+
+.bfm-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #44546f;
+}
+
+.bfm-close-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #44546f;
+  cursor: pointer;
+}
+
+.bfm-close-btn:hover {
+  background: #091e420f;
+}
+
+.bfm-body {
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bfm-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bfm-section-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #44546f;
+}
+
+.bfm-input {
+  width: 100%;
+  height: 36px;
+  padding: 6px 10px;
+  border: 2px solid #dcdfe4;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 14px;
+  color: #172b4d;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.bfm-input:focus {
+  border-color: var(--color-focus);
+}
+
+.bfm-helper {
+  margin: 0;
+  font-size: 11px;
+  color: #626f86;
+}
+
+.bfm-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 4px;
+  border-radius: 4px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.bfm-row:hover {
+  background: #f1f2f4;
+}
+
+.bfm-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.bfm-row-text {
+  font-size: 14px;
+  color: #172b4d;
+}
+
+.bfm-icon-circle {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.bfm-icon-neutral {
+  background: #091e420f;
+  color: #44546f;
+}
+
+.bfm-icon-me {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.bfm-icon-member {
+  background: var(--color-success);
+  color: #ffffff;
+}
+
+.bfm-icon-complete {
+  background: #dcfff1;
+  color: #216e4e;
+}
+
+.bfm-due-none {
+  background: #091e420f;
+  color: #44546f;
+}
+
+.bfm-due-overdue {
+  background: #c9372c;
+  color: #ffffff;
+}
+
+.bfm-due-soon {
+  background: #f5cd47;
+  color: #172b4d;
+}
+
+.bfm-due-normal {
+  background: #091e420f;
+  color: #44546f;
+}
+
+/* Trello-style wide label bars */
+.bfm-label-bar {
+  flex: 1;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #172b4d;
+}
+
+.bfm-label-green {
+  background: #4bce97;
+}
+.bfm-label-yellow {
+  background: #f5cd47;
+}
+.bfm-label-orange {
+  background: #fea362;
+}
+.bfm-label-red {
+  background: #f87168;
+  color: #ffffff;
+}
+.bfm-label-purple {
+  background: #9f8fef;
+  color: #ffffff;
+}
+.bfm-label-blue {
+  background: #579dff;
+  color: #ffffff;
+}
+
+.bfm-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-top: 1px solid #dcdfe4;
+  background: #fafbfc;
+}
+
+.bfm-match-text {
+  font-size: 12px;
+  color: #626f86;
+}
+
+.bfm-clear-btn {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  background: #091e420f;
+  color: #172b4d;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.bfm-clear-btn:hover:not(:disabled) {
+  background: #091e4224;
+}
+
+.bfm-clear-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

@@ -2,9 +2,20 @@ import { useState } from "react";
 import { FiShare2, FiTrash2 } from "react-icons/fi";
 import { useAuth } from "../../context/useAuth";
 import getInitials from "../../utils/getInitials";
+import BoardFilterMenu from "./BoardFilterMenu";
+import { EMPTY_FILTERS } from "./boardFilterUtils";
 import "./BoardHeader.css";
 
-function BoardHeader({ board, onRename, onDelete, onShare }) {
+function BoardHeader({
+  board,
+  onRename,
+  onDelete,
+  onShare,
+  filters = EMPTY_FILTERS,
+  matchCount,
+  onFiltersChange,
+  onClearFilters,
+}) {
   const { user } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(board.title);
@@ -57,6 +68,14 @@ function BoardHeader({ board, onRename, onDelete, onShare }) {
             );
           })}
         </ul>
+
+        <BoardFilterMenu
+          filters={filters}
+          members={board.memberIds}
+          matchCount={matchCount}
+          onChange={onFiltersChange}
+          onClear={onClearFilters}
+        />
 
         {isOwner && (
           <>
