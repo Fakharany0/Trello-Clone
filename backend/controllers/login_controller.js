@@ -10,7 +10,7 @@ const login_controller = async (req, res, next) => {
     const existant_user = await User.findOne({ email }).select('+passwordHash');
     if (!existant_user) {
       const error = new Error('Invalid email or password');
-      error.status = 401;
+      error.status = 401; // 401 Unauthorized
       return next(error);
     }
 

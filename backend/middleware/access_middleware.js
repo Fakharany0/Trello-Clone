@@ -8,14 +8,14 @@ const isBoardMember = async (req, res, next) => {
     const board = mongoose.isValidObjectId(boardId) ? await Board.findById(boardId) : null;
     if (!board) {
       const error = new Error('Board not found');
-      error.status = 404;
+      error.status = 404; // 404 Not Found
       return next(error);
     }
 
     const isMember = board.memberIds.some((id) => id.equals(req.user._id));
     if (!isMember) {
       const error = new Error('You are not a member of this board');
-      error.status = 403;
+      error.status = 403; // 403 Forbidden
       return next(error);
     }
 

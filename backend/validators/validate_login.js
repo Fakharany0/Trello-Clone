@@ -4,7 +4,7 @@ const validate_login = (req, res, next) => {
 
   if (!email || !password) {
     const error = new Error('Email and password are required');
-    error.status = 400;
+    error.status = 400; // 400 Bad Request
     return next(error);
   }
 

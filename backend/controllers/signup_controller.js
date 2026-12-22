@@ -9,7 +9,7 @@ const signupController = async (req, res, next) => {
 
     if (await User.exists({ email })) {
       const error = new Error("Email already in use");
-      error.status = 409;
+      error.status = 409; // 409 Conflict
       return next(error);
     }
 

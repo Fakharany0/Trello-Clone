@@ -12,6 +12,12 @@ const change_password_controller = async (req, res, next) => {
       return next(error);
     }
 
+    if(currentPassword === newPassword) {
+      const error = new Error('New password must be different from the current password');
+      error.status = 400; 
+      return next(error);
+    }
+
     user.passwordHash = await bcrypt.hash(newPassword, await bcrypt.genSalt(10));
     await user.save();
 
